@@ -19,7 +19,7 @@ export const Settings = Schema.Struct({
   animations: flag(true),
   showConflicts: flag(true),
   pairMatrix: flag(true),
-  keepAwake: flag(false),
+  keepScreenOn: flag(true),
   keyboardLayout: Schema.Literals(keyboardLayouts).pipe(
     Schema.withDecodingDefaultKey(Effect.succeed("auto")),
   ),

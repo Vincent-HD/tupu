@@ -108,7 +108,7 @@ const GameView = ({ game }: { game: GameRecord }) => {
   const elapsed = useStopwatch({ initialMs: game.elapsedMs, running });
   const sessionRef = useRef(session);
   sessionRef.current = session;
-  useWakeLock(settings.keepAwake && running);
+  useWakeLock(settings.keepScreenOn && running);
 
   const snapshot = useCallback(
     (current: Session) => ({

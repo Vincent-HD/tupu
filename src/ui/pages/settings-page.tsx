@@ -108,9 +108,9 @@ export const SettingsPage = () => {
             />
             <Toggle
               label="Keep screen awake"
-              description="Stops the screen from dimming during a puzzle, where supported."
-              checked={settings.keepAwake}
-              onChange={(keepAwake) => set({ keepAwake })}
+              description="Stops the screen from sleeping while a puzzle is running, not when paused. Where supported."
+              checked={settings.keepScreenOn}
+              onChange={(keepScreenOn) => set({ keepScreenOn })}
             />
             <div className="py-3">
               <p className="font-bold">Keyboard layout</p>

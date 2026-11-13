@@ -5,22 +5,27 @@ export const useWakeLock = (active: boolean) => {
     if (!active || !("wakeLock" in navigator)) return;
     let sentinel: WakeLockSentinel | undefined;
     let cancelled = false;
-    const acquire = () =>
+    const acquire = () => {
+      if (cancelled || document.visibilityState !== "visible") return;
+      if (sentinel && !sentinel.released) return;
       navigator.wakeLock.request("screen").then(
         (lock) => {
-          if (cancelled) void lock.release();
-          else sentinel = lock;
+          if (cancelled) {
+            void lock.release();
+            return;
+          }
+          sentinel = lock;
+          // The system can drop the lock while the page stays visible (iOS does).
+          lock.addEventListener("release", acquire, { once: true });
         },
         () => undefined,
       );
-    void acquire();
-    const onVisible = () => {
-      if (document.visibilityState === "visible" && sentinel?.released !== false) void acquire();
     };
-    document.addEventListener("visibilitychange", onVisible);
+    acquire();
+    document.addEventListener("visibilitychange", acquire);
     return () => {
       cancelled = true;
-      document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("visibilitychange", acquire);
       void sentinel?.release();
     };
   }, [active]);
