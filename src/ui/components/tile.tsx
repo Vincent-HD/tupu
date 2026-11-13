@@ -49,7 +49,7 @@ export const Tile = (props: TileProps) => {
           ? `z-10 ${lift} shadow-[0_0_0_3px_var(--marker),6px_6px_0_3px_var(--shadow)]`
           : "shadow-hard-sm";
   const danger = marks.has("conflict") || marks.has("wrong");
-  const fill = color && !marks.has("lens-maybe") ? color.fill : "var(--card)";
+  const fill = color ? color.fill : "var(--card)";
   const overlayClip = folded ? "fold-clip" : "";
   return (
     <button
@@ -60,7 +60,7 @@ export const Tile = (props: TileProps) => {
       className={`relative flex aspect-square cursor-pointer items-center justify-center rounded-[14%] border-[2.5px] transition-[transform,box-shadow] duration-100 ${
         folded ? "border-transparent" : danger ? "border-danger" : "border-ink"
       } ${ring} ${marks.has("conflict") && props.animate ? "animate-wiggle" : ""} ${
-        marks.has("lens-dim") ? "opacity-20 saturate-0" : ""
+        marks.has("lens-dim") ? "opacity-45" : ""
       } ${marks.has("lens-maybe") ? "border-dashed" : ""} transition-[opacity,filter]`}
       style={{ backgroundColor: folded ? "transparent" : fill }}
     >
