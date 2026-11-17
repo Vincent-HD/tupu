@@ -13,3 +13,9 @@
 # TypeScript diagnostics
 
 Run `pnpm effect:check` for Effect diagnostics across the three TypeScript projects (`tsconfig.app.json`, `tsconfig.worker.json`, `tsconfig.node.json`); `pnpm typecheck` separately checks TypeScript errors. The Effect check invokes the TS 7-compatible `@effect/tsgo` diagnostics CLI and fails if no files are checked or a file lacks the plugin configuration. `pnpm lint` runs Oxlint with the type-aware Effect rules; `pnpm install` runs `effect-tsgo patch` so editors using the workspace TypeScript get the Effect language service.
+
+# Translations
+
+- User-facing text goes through i18next (`react-i18next` in the app, `server/i18n.ts` for emails). Strings live in `src/i18n/locales/{en,fr,es}/<namespace>.json`, the standard i18next format; English is the source.
+- When `t` is passed into a function, prefix its keys with the namespace (`t("hints:lastInLine.title")`) so `i18next-cli` knows where they belong.
+- After changing English keys run `pnpm i18n:types` to regenerate `src/i18n/types`; `pnpm i18n:check` (part of `pnpm check`) fails on a missing translation or stale types.

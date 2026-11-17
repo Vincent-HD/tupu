@@ -1,0 +1,81 @@
+{
+  "kicker": "Make it yours",
+  "title": "Settings",
+  "look": {
+    "title": "Look and sound",
+    "language": "Language",
+    "deviceLanguage": "Device language",
+    "theme": "Theme",
+    "system": "System",
+    "light": "Paper",
+    "dark": "Kraft night",
+    "sound": "Sound effects",
+    "soundDescription": "Pencil taps, brush strokes and a little fanfare.",
+    "volume": "Volume",
+    "animations": "Animations",
+    "animationsDescription": "Confetti, pops and wiggles."
+  },
+  "playing": {
+    "title": "While playing",
+    "highlight": "Highlight related tiles",
+    "highlightDescription": "Row, column, and tiles sharing the selected number or color.",
+    "conflicts": "Show rule breaks",
+    "conflictsDescription": "Outline repeated numbers, colors or pairs right away. It never tells you whether a value is right.",
+    "pairMatrix": "Pair tracker",
+    "pairMatrixDescription": "A grid of every number and color combination already on the board.",
+    "shapes": "Color shapes",
+    "shapesDescription": "Adds a shape to every color, for color vision deficiencies.",
+    "awake": "Keep screen awake",
+    "awakeDescription": "Stops the screen from sleeping while a puzzle is running, not when paused. Where supported.",
+    "keyboard": "Keyboard layout",
+    "keyboardDescription": "Colors use the top letter row and numbers the digit row, by physical position. This only changes the key labels shown on the keypad.",
+    "keyboardAuto": "Auto"
+  },
+  "dedication": "For Tupu, a very good cat. 🐾",
+  "sync": {
+    "pending_one": "{{count}} change waiting to sync.",
+    "pending_other": "{{count}} changes waiting to sync.",
+    "synced": "Everything is synced.",
+    "syncing": "Syncing…",
+    "offline": "Offline. {{waiting}}",
+    "expired": "Your session expired. Sign in again to sync. {{waiting}}",
+    "lastSync": "{{waiting}} Last sync {{time}}."
+  },
+  "account": {
+    "title": "Account",
+    "guest": "You are playing as a guest: your games stay on this device. Sign in to sync them and join the leaderboards.",
+    "signIn": "Sign in",
+    "signedInAs": "Signed in as <b>{{name}}</b> ({{email}}).",
+    "signInAgain": "Sign in again",
+    "syncNow": "Sync now",
+    "signOut": "Sign out",
+    "confirmTitle": "Sign out anyway?",
+    "confirmBody_one": "{{count}} change has not reached the server yet. Signing out removes the games on this device, so it would be lost.",
+    "confirmBody_other": "{{count}} changes have not reached the server yet. Signing out removes the games on this device, so they would be lost.",
+    "stay": "Stay signed in"
+  },
+  "passkey": {
+    "exists": "This device already has a passkey for Tupu.",
+    "failed": "No passkey was saved. If this keeps failing, sign out and back in with a code first.",
+    "saved": "Passkey saved. Use it next time you sign in.",
+    "pitch": "Sign in with your fingerprint, face or screen lock instead of an email code.",
+    "waiting": "Waiting…",
+    "add": "Add a passkey"
+  },
+  "rename": {
+    "placeholder": "Rename {{name}}",
+    "label": "New name",
+    "submit": "Rename",
+    "done": "Renamed.",
+    "offline": "Renaming needs a connection. Try again once you are online."
+  },
+  "install": {
+    "title": "Install and play offline",
+    "ready": "This device has everything it needs: you can play without a connection and your games sync later.",
+    "pending": "Once the app has finished loading once, it keeps working without a connection.",
+    "installed": "Installed on this device.",
+    "install": "Install Tupu",
+    "apple": "On iPhone or iPad: tap Share, then Add to Home Screen.",
+    "browser": "Use your browser menu and choose Install app or Add to Home screen."
+  }
+}

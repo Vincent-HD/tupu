@@ -1,0 +1,118 @@
+{
+  "mode": {
+    "daily": "Reto del día",
+    "quick": "Partida rápida",
+    "custom": "Tablero personalizado"
+  },
+  "moves_one": "{{count}} movimiento (mínimo {{minimum}})",
+  "moves_other": "{{count}} movimientos (mínimo {{minimum}})",
+  "share": {
+    "title": "Tupu · {{mode}} · {{label}}",
+    "titleDated": "Tupu · {{mode}} {{date}} · {{label}}",
+    "clean": "✨ sin errores",
+    "seed": "semilla {{seed}}",
+    "action": "Compartir",
+    "copied": "¡Copiado!"
+  },
+  "pause": "Pausa (P)",
+  "resume": "Seguir (P)",
+  "timer": "Tiempo transcurrido",
+  "paused": {
+    "title": "En pausa",
+    "body": "Toca para seguir"
+  },
+  "stamp": {
+    "solved": "RESUELTO",
+    "clean": "SIN ERRORES"
+  },
+  "hint": {
+    "mistakesTitle": "Algo no cuadra en el tablero",
+    "stuckTitle": "No hay ninguna deducción limpia",
+    "mistakesBody_one": "{{count}} valor no coincide con la solución. Está tachado.",
+    "mistakesBody_other": "{{count}} valores no coinciden con la solución. Están tachados.",
+    "stuckBody": "Prueba a revisar el tablero en busca de errores.",
+    "clear": "Borrarlos",
+    "fill": "Rellenarla",
+    "dismiss": "Entendido"
+  },
+  "check": {
+    "pass": "Todo limpio. Lo que has colocado coincide con la solución.",
+    "fail_one": "{{count}} valor merece otro vistazo.",
+    "fail_other": "{{count}} valores merecen otro vistazo.",
+    "erase": "Borrarlos",
+    "dismiss": "Cerrar"
+  },
+  "tool": {
+    "undo": "Deshacer (Ctrl+Z)",
+    "redo": "Rehacer (Ctrl+Mayús+Z)",
+    "erase": "Borrar casilla (Retroceso)",
+    "lensOpen": "Resaltar un número o un color (L)",
+    "lensClose": "Cerrar el resaltador (L)",
+    "check": "Buscar errores",
+    "hint": "Pista (H)",
+    "restart": "Reiniciar"
+  },
+  "done": {
+    "title": "Tablero completo.",
+    "summary": "Resuelto en {{time}} · puntuación <strong>{{score}}</strong>",
+    "next": "Siguiente tablero",
+    "backHome": "Volver al inicio",
+    "replay": "Repetición",
+    "leaderboard": "Ranking"
+  },
+  "shortcuts": "Flechas para moverte · 1–{{size}} números · {{colors}} colores · ⌫ borrar · L resaltar · H pista · P pausa",
+  "result": {
+    "label": "Tablero resuelto",
+    "hints": "Pistas",
+    "checks": "Revisiones",
+    "score": "Puntuación",
+    "lowerIsBetter": "menos es mejor",
+    "standing": "#{{rank}} de {{entries}} en este tablero",
+    "personalBest": "¡nuevo récord personal!"
+  },
+  "restart": {
+    "label": "Reiniciar tablero",
+    "title": "¿Empezar esta hoja de nuevo?",
+    "body": "Se borrará todo lo que has colocado. El reloj sigue corriendo y aún puedes deshacerlo.",
+    "confirm": "Reiniciar",
+    "keep": "Seguir jugando"
+  },
+  "lens": {
+    "banner": "Resaltador: el teclado busca en vez de colocar",
+    "number": "Número {{number}}",
+    "pick": "Elige un número, un color o ambos.",
+    "onBoard": "{{name}} ya está en el tablero.",
+    "notPlaced": "{{name}} aún no está colocado. Las casillas punteadas todavía pueden tenerlo.",
+    "complete": "{{name}}: {{placed}}/{{size}} colocados, completo.",
+    "missing": "{{name}}: {{placed}}/{{size}} colocados. Falta en {{rows}} · {{columns}}."
+  },
+  "selected": {
+    "none": "Ninguna casilla seleccionada. Toca una para rellenarla.",
+    "summary": "Fila {{row}}, columna {{column}} · {{number}}, {{color}}",
+    "number": "número {{value}}"
+  },
+  "tile": {
+    "label": "Fila {{row}}, columna {{column}}: {{number}}, {{color}}",
+    "noNumber": "sin número",
+    "noColor": "sin color",
+    "example": "Casilla de ejemplo {{index}}"
+  },
+  "board": {
+    "label": "Tablero de {{size}} por {{size}}",
+    "rowShort": "F{{index}}",
+    "columnShort": "C{{index}}",
+    "rowMissing": "A la fila {{index}} aún le falta",
+    "columnMissing": "A la columna {{index}} aún le falta"
+  },
+  "keypad": {
+    "label": "Valores para la casilla seleccionada",
+    "number": "Número {{value}}",
+    "color": "Color {{color}}"
+  },
+  "pairs": {
+    "title": "Control de pares",
+    "empty": "{{pair}}: sin colocar",
+    "placed": "{{pair}}: colocado",
+    "twice": "{{pair}}: colocado dos veces"
+  }
+}

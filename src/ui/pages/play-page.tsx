@@ -53,7 +53,7 @@ export const modeTitle = (t: PlayTranslator, game: Pick<GameRecord, "mode">) =>
   t(`mode.${game.mode}`);
 
 const movesSummary = (t: PlayTranslator, game: GameRecord, session: Session) =>
-  t("moves", { count: session.moves.length, minimum: minimumMoves(game.puzzle) });
+  t("play:moves", { count: session.moves.length, minimum: minimumMoves(game.puzzle) });
 
 const shareText = (t: PlayTranslator, game: GameRecord, session: Session, elapsedMs: number) => {
   const { size } = game.puzzle;
@@ -63,12 +63,12 @@ const shareText = (t: PlayTranslator, game: GameRecord, session: Session, elapse
   const mode = modeTitle(t, game);
   return [
     game.dailyDate
-      ? t("share.titleDated", { mode, date: game.dailyDate, label })
-      : t("share.title", { mode, label }),
+      ? t("play:share.titleDated", { mode, date: game.dailyDate, label })
+      : t("play:share.title", { mode, label }),
     `⏱ ${formatDuration(elapsedMs)} · ${movesSummary(t, game, session)}`,
-    isPerfect(session) ? t("share.clean") : `💡${session.hints} 🔎${session.checks}`,
+    isPerfect(session) ? t("play:share.clean") : `💡${session.hints} 🔎${session.checks}`,
     ...shareGrid(session.board),
-    game.mode === "custom" ? t("share.seed", { seed: game.puzzle.seed }) : "",
+    game.mode === "custom" ? t("play:share.seed", { seed: game.puzzle.seed }) : "",
   ]
     .filter(Boolean)
     .join("\n");

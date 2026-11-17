@@ -8,6 +8,7 @@
   "include": [
     "vite.config.ts",
     "vite.server.config.ts",
+    "i18next.config.ts",
     "alchemy.run.ts",
     "server",
     "scripts",

@@ -1,0 +1,118 @@
+{
+  "mode": {
+    "daily": "Grille du jour",
+    "quick": "Partie rapide",
+    "custom": "Grille perso"
+  },
+  "moves_one": "{{count}} coup (minimum {{minimum}})",
+  "moves_other": "{{count}} coups (minimum {{minimum}})",
+  "share": {
+    "title": "Tupu · {{mode}} · {{label}}",
+    "titleDated": "Tupu · {{mode}} {{date}} · {{label}}",
+    "clean": "✨ sans faute",
+    "seed": "graine {{seed}}",
+    "action": "Partager",
+    "copied": "Copié !"
+  },
+  "pause": "Pause (P)",
+  "resume": "Reprendre (P)",
+  "timer": "Temps écoulé",
+  "paused": {
+    "title": "En pause",
+    "body": "Touche pour reprendre"
+  },
+  "stamp": {
+    "solved": "RÉSOLU",
+    "clean": "SANS FAUTE"
+  },
+  "hint": {
+    "mistakesTitle": "Quelque chose cloche sur la grille",
+    "stuckTitle": "Aucune déduction nette trouvée",
+    "mistakesBody_one": "{{count}} valeur ne correspond pas à la solution. Elle est barrée.",
+    "mistakesBody_other": "{{count}} valeurs ne correspondent pas à la solution. Elles sont barrées.",
+    "stuckBody": "Essaie de vérifier la grille pour trouver des erreurs.",
+    "clear": "Les effacer",
+    "fill": "La remplir",
+    "dismiss": "Compris"
+  },
+  "check": {
+    "pass": "Rien à redire. Tout ce que tu as posé correspond à la solution.",
+    "fail_one": "{{count}} valeur mérite un second regard.",
+    "fail_other": "{{count}} valeurs méritent un second regard.",
+    "erase": "Les effacer",
+    "dismiss": "Fermer"
+  },
+  "tool": {
+    "undo": "Annuler (Ctrl+Z)",
+    "redo": "Rétablir (Ctrl+Maj+Z)",
+    "erase": "Effacer la case (Retour arrière)",
+    "lensOpen": "Surligner un chiffre ou une couleur (L)",
+    "lensClose": "Fermer le surligneur (L)",
+    "check": "Chercher les erreurs",
+    "hint": "Indice (H)",
+    "restart": "Recommencer"
+  },
+  "done": {
+    "title": "Grille terminée.",
+    "summary": "Résolue en {{time}} · score <strong>{{score}}</strong>",
+    "next": "Grille suivante",
+    "backHome": "Retour à l'accueil",
+    "replay": "Revoir",
+    "leaderboard": "Classement"
+  },
+  "shortcuts": "Flèches pour bouger · 1–{{size}} chiffres · {{colors}} couleurs · ⌫ effacer · L surligner · H indice · P pause",
+  "result": {
+    "label": "Grille résolue",
+    "hints": "Indices",
+    "checks": "Vérifs",
+    "score": "Score",
+    "lowerIsBetter": "le plus bas gagne",
+    "standing": "#{{rank}} sur {{entries}} sur cette grille",
+    "personalBest": "nouveau record perso !"
+  },
+  "restart": {
+    "label": "Recommencer la grille",
+    "title": "Repartir d'une feuille blanche ?",
+    "body": "Tout ce que tu as posé sera effacé. Le chrono continue de tourner, et tu peux encore annuler.",
+    "confirm": "Recommencer",
+    "keep": "Continuer"
+  },
+  "lens": {
+    "banner": "Surligneur : le pavé cherche au lieu de poser",
+    "number": "Chiffre {{number}}",
+    "pick": "Choisis un chiffre, une couleur, ou les deux.",
+    "onBoard": "{{name}} est déjà sur la grille.",
+    "notPlaced": "{{name}} n'est pas encore posé. Les cases en pointillés peuvent encore l'accueillir.",
+    "complete": "{{name}} : {{placed}}/{{size}} posés, c'est complet.",
+    "missing": "{{name}} : {{placed}}/{{size}} posés. Manque dans {{rows}} · {{columns}}."
+  },
+  "selected": {
+    "none": "Aucune case sélectionnée. Touches-en une pour la remplir.",
+    "summary": "Ligne {{row}}, colonne {{column}} · {{number}}, {{color}}",
+    "number": "chiffre {{value}}"
+  },
+  "tile": {
+    "label": "Ligne {{row}}, colonne {{column}} : {{number}}, {{color}}",
+    "noNumber": "pas de chiffre",
+    "noColor": "pas de couleur",
+    "example": "Case d'exemple {{index}}"
+  },
+  "board": {
+    "label": "Grille de {{size}} sur {{size}}",
+    "rowShort": "L{{index}}",
+    "columnShort": "C{{index}}",
+    "rowMissing": "Il manque encore à la ligne {{index}}",
+    "columnMissing": "Il manque encore à la colonne {{index}}"
+  },
+  "keypad": {
+    "label": "Valeurs pour la case sélectionnée",
+    "number": "Chiffre {{value}}",
+    "color": "Couleur {{color}}"
+  },
+  "pairs": {
+    "title": "Suivi des paires",
+    "empty": "{{pair}} : pas posé",
+    "placed": "{{pair}} : posé",
+    "twice": "{{pair}} : posé deux fois"
+  }
+}

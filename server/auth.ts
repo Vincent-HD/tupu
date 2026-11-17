@@ -21,9 +21,9 @@ export const codeMail = (input: CodeRequest) => {
   const t = emailTranslator(input.language);
   return {
     to: input.email,
-    subject: t("code.subject", { otp: input.otp }),
-    text: t("code.text", { otp: input.otp }),
-    html: `<p>${t("code.intro")}</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${input.otp}</p><p>${t("code.outro")}</p>`,
+    subject: t("email:code.subject", { otp: input.otp }),
+    text: t("email:code.text", { otp: input.otp }),
+    html: `<p>${t("email:code.intro")}</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${input.otp}</p><p>${t("email:code.outro")}</p>`,
   };
 };
 

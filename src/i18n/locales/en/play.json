@@ -1,0 +1,118 @@
+{
+  "mode": {
+    "daily": "Daily puzzle",
+    "quick": "Quick play",
+    "custom": "Custom puzzle"
+  },
+  "moves_one": "{{count}} move (minimum {{minimum}})",
+  "moves_other": "{{count}} moves (minimum {{minimum}})",
+  "share": {
+    "title": "Tupu · {{mode}} · {{label}}",
+    "titleDated": "Tupu · {{mode}} {{date}} · {{label}}",
+    "clean": "✨ clean solve",
+    "seed": "seed {{seed}}",
+    "action": "Share",
+    "copied": "Copied!"
+  },
+  "pause": "Pause (P)",
+  "resume": "Resume (P)",
+  "timer": "Time elapsed",
+  "paused": {
+    "title": "Paused",
+    "body": "Tap to keep going"
+  },
+  "stamp": {
+    "solved": "SOLVED",
+    "clean": "CLEAN SOLVE"
+  },
+  "hint": {
+    "mistakesTitle": "Something on the board is off",
+    "stuckTitle": "No clean deduction found",
+    "mistakesBody_one": "{{count}} value doesn't match the solution. It is crossed out.",
+    "mistakesBody_other": "{{count}} values don't match the solution. They are crossed out.",
+    "stuckBody": "Try checking the board for mistakes.",
+    "clear": "Clear them",
+    "fill": "Fill it in",
+    "dismiss": "Got it"
+  },
+  "check": {
+    "pass": "Clean so far. Everything placed matches the solution.",
+    "fail_one": "{{count}} value needs another look.",
+    "fail_other": "{{count}} values need another look.",
+    "erase": "Erase them",
+    "dismiss": "Dismiss"
+  },
+  "tool": {
+    "undo": "Undo (Ctrl+Z)",
+    "redo": "Redo (Ctrl+Shift+Z)",
+    "erase": "Erase tile (Backspace)",
+    "lensOpen": "Highlight a number or color (L)",
+    "lensClose": "Close the highlighter (L)",
+    "check": "Check for mistakes",
+    "hint": "Hint (H)",
+    "restart": "Restart"
+  },
+  "done": {
+    "title": "Board complete.",
+    "summary": "Solved in {{time}} · score <strong>{{score}}</strong>",
+    "next": "Next puzzle",
+    "backHome": "Back home",
+    "replay": "Replay",
+    "leaderboard": "Board"
+  },
+  "shortcuts": "Arrows move · 1–{{size}} numbers · {{colors}} colors · ⌫ erase · L highlight · H hint · P pause",
+  "result": {
+    "label": "Puzzle solved",
+    "hints": "Hints",
+    "checks": "Checks",
+    "score": "Score",
+    "lowerIsBetter": "lower is better",
+    "standing": "#{{rank}} of {{entries}} on this board",
+    "personalBest": "new personal best!"
+  },
+  "restart": {
+    "label": "Restart puzzle",
+    "title": "Start this sheet over?",
+    "body": "Everything you placed is erased. The clock keeps running, and you can still undo it.",
+    "confirm": "Restart",
+    "keep": "Keep going"
+  },
+  "lens": {
+    "banner": "Highlighter: the keypad finds instead of placing",
+    "number": "Number {{number}}",
+    "pick": "Pick a number, a color, or both.",
+    "onBoard": "{{name}} is already on the board.",
+    "notPlaced": "{{name}} is not placed yet. Dashed tiles can still take it.",
+    "complete": "{{name}}: {{placed}}/{{size}} placed, complete.",
+    "missing": "{{name}}: {{placed}}/{{size}} placed. Missing in {{rows}} · {{columns}}."
+  },
+  "selected": {
+    "none": "No tile selected. Tap one to fill it in.",
+    "summary": "Row {{row}}, column {{column}} · {{number}}, {{color}}",
+    "number": "number {{value}}"
+  },
+  "tile": {
+    "label": "Row {{row}}, column {{column}}: {{number}}, {{color}}",
+    "noNumber": "no number",
+    "noColor": "no color",
+    "example": "Example tile {{index}}"
+  },
+  "board": {
+    "label": "{{size}} by {{size}} board",
+    "rowShort": "R{{index}}",
+    "columnShort": "C{{index}}",
+    "rowMissing": "Row {{index}} still misses it",
+    "columnMissing": "Column {{index}} still misses it"
+  },
+  "keypad": {
+    "label": "Values for the selected tile",
+    "number": "Number {{value}}",
+    "color": "Color {{color}}"
+  },
+  "pairs": {
+    "title": "Pair tracker",
+    "empty": "{{pair}}: not placed",
+    "placed": "{{pair}}: placed",
+    "twice": "{{pair}}: placed twice"
+  }
+}

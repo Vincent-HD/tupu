@@ -20,40 +20,49 @@ export const explain = (
   const layer = step.layer;
   const value = valueName(t, layer, step.value);
   const line = step.line
-    ? t(`line.${step.line.kind}`, { index: step.line.index + 1 })
-    : t("line.none");
+    ? t(`hints:line.${step.line.kind}`, { index: step.line.index + 1 })
+    : t("hints:line.none");
   const Line = step.line
-    ? t(`lineStart.${step.line.kind}`, { index: step.line.index + 1 })
-    : t("lineStart.none");
-  const across = t(`across.${step.line?.kind === "column" ? "row" : "column"}`);
+    ? t(`hints:lineStart.${step.line.kind}`, { index: step.line.index + 1 })
+    : t("hints:lineStart.none");
+  const across = t(`hints:across.${step.line?.kind === "column" ? "row" : "column"}`);
   const params = { value, line, Line, across };
   switch (step.technique) {
     case "last-in-line":
-      return { title: t("lastInLine.title"), body: t(`lastInLine.body_${layer}`, params) };
+      return {
+        title: t("hints:lastInLine.title"),
+        body: t(`hints:lastInLine.body_${layer}`, params),
+      };
     case "hidden-single":
-      return { title: t("hiddenSingle.title"), body: t(`hiddenSingle.body_${layer}`, params) };
+      return {
+        title: t("hints:hiddenSingle.title"),
+        body: t(`hints:hiddenSingle.body_${layer}`, params),
+      };
     case "naked-single":
-      return { title: t("nakedSingle.title"), body: t(`nakedSingle.body_${layer}`, params) };
+      return {
+        title: t("hints:nakedSingle.title"),
+        body: t(`hints:nakedSingle.body_${layer}`, params),
+      };
     case "pair-exclusion":
       return {
-        title: t("pairExclusion.title"),
+        title: t("hints:pairExclusion.title"),
         body:
           step.holding === undefined
-            ? t(`pairExclusion.body_${layer}`, params)
-            : t(`pairExclusion.held_${layer}`, {
+            ? t(`hints:pairExclusion.body_${layer}`, params)
+            : t(`hints:pairExclusion.held_${layer}`, {
                 ...params,
                 holding: valueName(t, layer === "number" ? "color" : "number", step.holding),
               }),
       };
     case "pair-hidden-single":
       return {
-        title: t("pairHiddenSingle.title"),
-        body: t(`pairHiddenSingle.body_${layer}`, params),
+        title: t("hints:pairHiddenSingle.title"),
+        body: t(`hints:pairHiddenSingle.body_${layer}`, params),
       };
     case "only-place-for-pair":
       return {
-        title: t("onlyPlaceForPair.title"),
-        body: t("onlyPlaceForPair.body", {
+        title: t("hints:onlyPlaceForPair.title"),
+        body: t("hints:onlyPlaceForPair.body", {
           pair:
             layer === "number"
               ? pairName(t, step.value, step.partner ?? 0)
@@ -61,6 +70,9 @@ export const explain = (
         }),
       };
     case "deep-candidates":
-      return { title: t("deepCandidates.title"), body: t("deepCandidates.body", params) };
+      return {
+        title: t("hints:deepCandidates.title"),
+        body: t("hints:deepCandidates.body", params),
+      };
   }
 };

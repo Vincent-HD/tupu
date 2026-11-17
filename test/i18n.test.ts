@@ -29,14 +29,6 @@ describe("translations", () => {
       ).toEqual([]);
     }
   });
-
-  it.each(["fr", "es"] as const)("%s translates every English string", (language) => {
-    expect(
-      leaves(resources[language])
-        .map(([key]) => key)
-        .toSorted(),
-    ).toEqual([...english.keys()].toSorted());
-  });
 });
 
 describe("sign-in email language", () => {

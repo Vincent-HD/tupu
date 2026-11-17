@@ -1,8 +1,8 @@
 import { createInstance, type TFunction } from "i18next";
 import { asLanguage, fallbackLanguage, languages, type Language } from "../src/i18n/languages.ts";
-import en from "../src/i18n/locales/en/email.ts";
-import es from "../src/i18n/locales/es/email.ts";
-import fr from "../src/i18n/locales/fr/email.ts";
+import en from "../src/i18n/locales/en/email.json" with { type: "json" };
+import es from "../src/i18n/locales/es/email.json" with { type: "json" };
+import fr from "../src/i18n/locales/fr/email.json" with { type: "json" };
 
 // The server only writes emails, so it loads that namespace alone.
 const translator = createInstance();
