@@ -5,8 +5,10 @@ import { Cache, Config, Context, Effect, Layer, Option, Redacted } from "effect"
 import { Headers } from "effect/http";
 import type { Kysely } from "kysely";
 import type { Account } from "../src/api/rpc.ts";
+import type { Language } from "../src/i18n/languages.ts";
 import type { ServerTables } from "./db/schema.ts";
 import { ServerDatabase } from "./db/server-database.ts";
+import { emailTranslator, languageFrom } from "./i18n.ts";
 import { Mailer } from "./mailer.ts";
 import { partyFor, type Party } from "./relying-party.ts";
 
@@ -15,18 +17,27 @@ export const authPath = "/api/auth";
 const developmentSecret = "tupu-development-secret-do-not-use-in-production";
 const year = 60 * 60 * 24 * 365;
 
-const codeMail = (input: { readonly email: string; readonly otp: string }) => ({
-  to: input.email,
-  subject: `${input.otp} is your Tupu code`,
-  text: `Your Tupu sign-in code is ${input.otp}. It expires in 10 minutes. If you did not ask for it, ignore this email.`,
-  html: `<p>Your Tupu sign-in code is</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${input.otp}</p><p>It expires in 10 minutes. If you did not ask for it, ignore this email.</p>`,
-});
+export const codeMail = (input: CodeRequest) => {
+  const t = emailTranslator(input.language);
+  return {
+    to: input.email,
+    subject: t("code.subject", { otp: input.otp }),
+    text: t("code.text", { otp: input.otp }),
+    html: `<p>${t("code.intro")}</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${input.otp}</p><p>${t("code.outro")}</p>`,
+  };
+};
+
+interface CodeRequest {
+  readonly email: string;
+  readonly otp: string;
+  readonly language: Language;
+}
 
 const makeAuth = (input: {
   readonly party: Party;
   readonly secret: string;
   readonly database: Kysely<ServerTables>;
-  readonly sendCode: (mail: { readonly email: string; readonly otp: string }) => Promise<void>;
+  readonly sendCode: (mail: CodeRequest) => Promise<void>;
 }) =>
   betterAuth({
     appName: "Tupu",
@@ -43,7 +54,13 @@ const makeAuth = (input: {
         expiresIn: 600,
         allowedAttempts: 5,
         storeOTP: "hashed",
-        sendVerificationOTP: (mail) => input.sendCode(mail),
+        sendVerificationOTP: (mail, context) =>
+          input.sendCode({
+            ...mail,
+            language: languageFrom(
+              (context?.request?.headers ?? context?.headers)?.get("accept-language"),
+            ),
+          }),
       }),
       passkey({ rpID: input.party.rpId, rpName: "Tupu", origin: input.party.origin }),
     ],
@@ -79,7 +96,7 @@ export class Auth extends Context.Service<
             Config.withDefault(Redacted.make(developmentSecret)),
           );
 
-      const sendCode = (mail: { readonly email: string; readonly otp: string }) =>
+      const sendCode = (mail: CodeRequest) =>
         Effect.runPromiseWith(context)(mailer.send(codeMail(mail)));
 
       // Passkeys are bound to the host the browser used, so each origin gets

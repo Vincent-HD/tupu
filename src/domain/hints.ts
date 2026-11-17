@@ -1,73 +1,66 @@
-import { colorName } from "./palette.ts";
-import type { Deduction, Layer, Line } from "./solver.ts";
+import type { TFunction } from "i18next";
+import { colorAt } from "./palette.ts";
+import type { Deduction, Layer } from "./solver.ts";
 
-const lineName = (line: Line) => `${line.kind} ${line.index + 1}`;
+// Hint text is written by the caller's translator, so the domain stays free of
+// any global language state.
+export type HintTranslator = TFunction<["hints", "common"]>;
 
-const valueName = (layer: Layer, value: number) =>
-  layer === "number" ? `${value + 1}` : colorName(value);
+const valueName = (t: HintTranslator, layer: Layer, value: number) =>
+  layer === "number" ? `${value + 1}` : t(`common:colorInline.${colorAt(value).id}`);
 
-// "a 3" for numbers, "red" for colors.
-const someValue = (layer: Layer, value: number) =>
-  layer === "number" ? `a ${value + 1}` : colorName(value);
-
-const layerNoun = (layer: Layer) => (layer === "number" ? "number" : "color");
-
-const otherNoun = (layer: Layer) => (layer === "number" ? "color" : "number");
-
-export const pairName = (number: number, color: number) => `${colorName(color)} ${number + 1}`;
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+export const pairName = (t: HintTranslator, number: number, color: number) =>
+  t("common:pair", { color: t(`common:colorInline.${colorAt(color).id}`), number: number + 1 });
 
 // The reasons a hint relies on are outlined on the board, so the text points at them.
-export const explain = (step: Deduction): { readonly title: string; readonly body: string } => {
-  const value = valueName(step.layer, step.value);
-  const some = someValue(step.layer, step.value);
-  const noun = layerNoun(step.layer);
-  const line = step.line ? lineName(step.line) : "this line";
-  const across = step.line?.kind === "column" ? "row" : "column";
+export const explain = (
+  t: HintTranslator,
+  step: Deduction,
+): { readonly title: string; readonly body: string } => {
+  const layer = step.layer;
+  const value = valueName(t, layer, step.value);
+  const line = step.line
+    ? t(`line.${step.line.kind}`, { index: step.line.index + 1 })
+    : t("line.none");
+  const Line = step.line
+    ? t(`lineStart.${step.line.kind}`, { index: step.line.index + 1 })
+    : t("lineStart.none");
+  const across = t(`across.${step.line?.kind === "column" ? "row" : "column"}`);
+  const params = { value, line, Line, across };
   switch (step.technique) {
     case "last-in-line":
-      return {
-        title: "Last one standing",
-        body: `${capitalize(line)} has a single tile without a ${noun}. The only ${noun} it is missing is ${value}.`,
-      };
+      return { title: t("lastInLine.title"), body: t(`lastInLine.body_${layer}`, params) };
     case "hidden-single":
-      return {
-        title: "Only one seat left",
-        body: `${capitalize(line)} still needs ${some}. Every other tile in ${line} without a ${noun} already has ${some} in its ${across} (outlined), so it can only go here.`,
-      };
+      return { title: t("hiddenSingle.title"), body: t(`hiddenSingle.body_${layer}`, params) };
     case "naked-single":
-      return {
-        title: "Squeezed out",
-        body: `The row and column of this tile already use every ${noun} except ${value} (outlined).`,
-      };
+      return { title: t("nakedSingle.title"), body: t(`nakedSingle.body_${layer}`, params) };
     case "pair-exclusion":
       return {
-        title: "Pairs are one of a kind",
+        title: t("pairExclusion.title"),
         body:
           step.holding === undefined
-            ? `The row and column of this tile rule out some ${noun}s. Each of the others is already paired, on the board, with every ${otherNoun(step.layer)} this tile could still take (outlined). Only ${value} is left.`
-            : `${step.layer === "number" ? `This tile is already ${colorName(step.holding)}` : `This tile already holds a ${step.holding + 1}`}. Its row and column rule out some ${noun}s, and the others would repeat a pair already on the board (outlined). Only ${value} is left.`,
+            ? t(`pairExclusion.body_${layer}`, params)
+            : t(`pairExclusion.held_${layer}`, {
+                ...params,
+                holding: valueName(t, layer === "number" ? "color" : "number", step.holding),
+              }),
       };
     case "pair-hidden-single":
       return {
-        title: "The pair rule narrows it",
-        body: `${capitalize(line)} still needs ${some}. Every other tile in ${line} without a ${noun} either has ${some} in its ${across} or would repeat a pair already on the board (outlined). Only this tile can take it.`,
+        title: t("pairHiddenSingle.title"),
+        body: t(`pairHiddenSingle.body_${layer}`, params),
       };
-    case "only-place-for-pair": {
-      const pair =
-        step.layer === "number"
-          ? pairName(step.value, step.partner ?? 0)
-          : pairName(step.partner ?? 0, step.value);
+    case "only-place-for-pair":
       return {
-        title: "Hunt the missing pair",
-        body: `The ${pair} is not on the board yet. Every other tile already holds another number or color, or shares a line with one of the outlined tiles. This is the only tile that can still hold both.`,
+        title: t("onlyPlaceForPair.title"),
+        body: t("onlyPlaceForPair.body", {
+          pair:
+            layer === "number"
+              ? pairName(t, step.value, step.partner ?? 0)
+              : pairName(t, step.partner ?? 0, step.value),
+        }),
       };
-    }
     case "deep-candidates":
-      return {
-        title: "Follow the possibilities",
-        body: `Write down what every tile could still be: rows, columns and used pairs cut the options until this tile can only be ${value}. This one takes patience.`,
-      };
+      return { title: t("deepCandidates.title"), body: t("deepCandidates.body", params) };
   }
 };

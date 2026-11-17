@@ -1,15 +1,11 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
+import type { TFunction } from "i18next";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { formatShortDate, shiftDate, weekdayOf } from "../../domain/calendar.ts";
-import {
-  asLevel,
-  dailyDifficulty,
-  difficulties,
-  difficultyLabels,
-  levelLabels,
-} from "../../domain/difficulty.ts";
+import { asLevel, dailyDifficulty, difficulties } from "../../domain/difficulty.ts";
 import { checkPenaltyMs, formatDuration, hintPenaltyMs } from "../../domain/score.ts";
 import type { LeaderboardEntry } from "../../api/rpc.ts";
 import { Button, Card, Chip, IconButton, SectionTitle, Spinner } from "../components/ui.tsx";
@@ -26,7 +22,10 @@ const medals = ["bg-marker", "bg-paper-deep", "bg-tangerine"];
 
 const dailyPrefix = "daily:";
 
+type T = TFunction<["leaderboard", "common"]>;
+
 export const LeaderboardPage = (props: { readonly board: string | undefined }) => {
+  const { t } = useTranslation(["leaderboard", "common"]);
   const today = useSuspenseQuery(todayQuery).data;
   const custom = useSuspenseQuery(customCategoriesQuery).data;
   const account = useQuery(accountQuery).data;
@@ -37,35 +36,40 @@ export const LeaderboardPage = (props: { readonly board: string | undefined }) =
   const show = (key: string) =>
     void navigate({ to: "/leaderboard", search: { board: key }, replace: true });
   const tabs = [
-    { key: `${dailyPrefix}${dailyDate ?? today.date}`, label: "Daily" },
+    { key: `${dailyPrefix}${dailyDate ?? today.date}`, label: t("tabs.daily") },
     ...difficulties.map((difficulty) => ({
       key: categoryKey({ kind: "difficulty", difficulty }),
-      label: difficultyLabels[difficulty],
+      label: t(`common:difficulty.${difficulty}`),
     })),
     ...custom.map((category) => ({
       key: categoryKey({ kind: "custom", size: category.size, level: category.level }),
-      label: `${category.size}×${category.size} ${levelLabels[asLevel(category.level)]}`,
+      label: t("common:sizeLevel", {
+        size: category.size,
+        level: t(`common:level.${asLevel(category.level)}`),
+      }),
     })),
   ];
   return (
     <div className="mx-auto w-full max-w-4xl">
       <div className="mb-6 flex items-center gap-3">
-        <IconButton icon="back" label="Back home" onClick={() => void navigate({ to: "/" })} />
-        <SectionTitle kicker="Best times">Leaderboard</SectionTitle>
+        <IconButton
+          icon="back"
+          label={t("common:action.backHome")}
+          onClick={() => void navigate({ to: "/" })}
+        />
+        <SectionTitle kicker={t("kicker")}>{t("title")}</SectionTitle>
       </div>
       {account === null ? (
         <Card className="ruled p-10 text-center">
-          <p className="font-display text-xl font-extrabold">Leaderboards need an account.</p>
-          <p className="mt-2 text-ink-soft">
-            Sign in and the games you already played on this device count too.
-          </p>
+          <p className="font-display text-xl font-extrabold">{t("account.title")}</p>
+          <p className="mt-2 text-ink-soft">{t("account.text")}</p>
           <Button
             tone="marker"
             icon="user"
             className="mt-5"
             onClick={() => void navigate({ to: "/login" })}
           >
-            Sign in
+            {t("account.signIn")}
           </Button>
         </Card>
       ) : (
@@ -73,7 +77,7 @@ export const LeaderboardPage = (props: { readonly board: string | undefined }) =
           <div
             className="my-5 flex gap-2 overflow-x-auto pt-1 pb-3 pl-1"
             role="tablist"
-            aria-label="Boards"
+            aria-label={t("tabs.label")}
           >
             {tabs.map((tab) => (
               <button
@@ -101,12 +105,11 @@ export const LeaderboardPage = (props: { readonly board: string | undefined }) =
           )}
           <Board board={board} daily={dailyDate !== null} />
           <p className="mt-4 text-sm text-ink-soft">
-            {dailyDate === null
-              ? "Every solve at this difficulty: the daily puzzles of each day and random puzzles alike. "
-              : "Everyone played the same puzzle that day. "}
-            Score = solve time + {formatDuration(hintPenaltyMs)} per hint +{" "}
-            {formatDuration(checkPenaltyMs)} per check. Lower is better. Solves count once the
-            server has replayed and checked them.
+            {dailyDate === null ? t("explain.category") : t("explain.daily")}{" "}
+            {t("explain.score", {
+              hint: formatDuration(hintPenaltyMs),
+              check: formatDuration(checkPenaltyMs),
+            })}
           </p>
         </>
       )}
@@ -120,17 +123,18 @@ const DayPicker = (props: {
   readonly today: string;
   readonly onChange: (date: string) => void;
 }) => {
+  const { t } = useTranslation(["leaderboard", "common"]);
   const difficulty = dailyDifficulty(weekdayOf(props.date));
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
       <IconButton
         icon="chevronLeft"
-        label="Previous day"
+        label={t("day.previous")}
         onClick={() => props.onChange(shiftDate(props.date, -1))}
       />
       <input
         type="date"
-        aria-label="Puzzle day"
+        aria-label={t("day.pick")}
         value={props.date}
         max={props.today}
         onChange={(event) => {
@@ -141,41 +145,42 @@ const DayPicker = (props: {
       />
       <IconButton
         icon="chevronRight"
-        label="Next day"
+        label={t("day.next")}
         disabled={props.date >= props.today}
         onClick={() => props.onChange(shiftDate(props.date, 1))}
       />
       {props.date !== props.today && (
         <Button size="sm" onClick={() => props.onChange(props.today)}>
-          Today
+          {t("day.today")}
         </Button>
       )}
-      <Chip tone="marker">{difficultyLabels[difficulty]}</Chip>
+      <Chip tone="marker">{t(`common:difficulty.${difficulty}`)}</Chip>
     </div>
   );
 };
 
 // Which puzzle a solve was: on a daily board they are all the same, elsewhere
 // the daily of a given day or a random puzzle.
-const puzzleLabel = (entry: LeaderboardEntry) => {
-  if (entry.dailyDate !== null) return `Daily of ${formatShortDate(entry.dailyDate)}`;
-  return entry.mode === "custom" ? "Custom puzzle" : "Random puzzle";
+const puzzleLabel = (entry: LeaderboardEntry, t: T, locale: string | undefined) => {
+  if (entry.dailyDate !== null)
+    return t("entry.daily", { date: formatShortDate(entry.dailyDate, locale) });
+  return entry.mode === "custom" ? t("entry.custom") : t("entry.random");
 };
 
 const features = tableFeatures({});
 const column = createColumnHelper<typeof features, LeaderboardEntry>();
-const details = (entry: LeaderboardEntry, daily: boolean) =>
+const details = (entry: LeaderboardEntry, daily: boolean, t: T, locale: string | undefined) =>
   [
-    daily ? "" : puzzleLabel(entry),
-    `solved ${new Date(entry.completedAt).toLocaleDateString()}`,
-    `${formatDuration(entry.elapsedMs)} raw`,
-    entry.hints ? `${entry.hints} hint${entry.hints > 1 ? "s" : ""}` : "",
-    entry.checks ? `${entry.checks} check${entry.checks > 1 ? "s" : ""}` : "",
+    daily ? "" : puzzleLabel(entry, t, locale),
+    t("entry.solvedOn", { date: new Date(entry.completedAt).toLocaleDateString(locale) }),
+    t("entry.raw", { time: formatDuration(entry.elapsedMs) }),
+    entry.hints ? t("entry.hints", { count: entry.hints }) : "",
+    entry.checks ? t("entry.checks", { count: entry.checks }) : "",
   ]
     .filter(Boolean)
     .join(" · ");
 
-const columnsFor = (daily: boolean) =>
+const columnsFor = (daily: boolean, t: T, locale: string | undefined) =>
   column.columns([
     column.display({
       id: "rank",
@@ -189,14 +194,14 @@ const columnsFor = (daily: boolean) =>
       ),
     }),
     column.accessor("name", {
-      header: "Player",
+      header: t("column.player"),
       cell: (info) => (
         <span className="block min-w-0">
           <span className="block truncate font-display text-lg font-extrabold">
             {info.getValue()}
           </span>
           <span className="block text-xs font-bold text-ink-soft">
-            {details(info.row.original, daily)}
+            {details(info.row.original, daily, t, locale)}
           </span>
         </span>
       ),
@@ -206,11 +211,11 @@ const columnsFor = (daily: boolean) =>
       header: "",
       cell: (info) =>
         info.row.original.hints === 0 && info.row.original.checks === 0 ? (
-          <Chip tone="mint">clean</Chip>
+          <Chip tone="mint">{t("entry.clean")}</Chip>
         ) : null,
     }),
     column.accessor("scoreMs", {
-      header: "Score",
+      header: t("column.score"),
       cell: (info) => (
         <span className="font-display text-2xl font-extrabold tabular-nums">
           {formatDuration(info.getValue())}
@@ -220,25 +225,25 @@ const columnsFor = (daily: boolean) =>
   ]);
 
 const Board = ({ board, daily }: { board: string; daily: boolean }) => {
+  const { t, i18n } = useTranslation(["leaderboard", "common"]);
+  const locale = i18n.resolvedLanguage;
   const entries = useQuery(leaderboardQuery(board));
   const account = useQuery(accountQuery).data;
   const data = useMemo(() => [...(entries.data ?? [])], [entries.data]);
-  const columns = useMemo(() => columnsFor(daily), [daily]);
+  const columns = useMemo(() => columnsFor(daily, t, locale), [daily, t, locale]);
   const table = useTable({ features, columns, data });
-  if (entries.isPending) return <Spinner label="Reading the board" />;
+  if (entries.isPending) return <Spinner label={t("loading")} />;
   if (entries.isError)
     return (
       <Card className="ruled p-10 text-center">
-        <p className="font-display text-xl font-extrabold">The leaderboard needs a connection.</p>
-        <p className="mt-2 text-ink-soft">Your solves sync and show up here once you are online.</p>
+        <p className="font-display text-xl font-extrabold">{t("offline.title")}</p>
+        <p className="mt-2 text-ink-soft">{t("offline.text")}</p>
       </Card>
     );
   return (
     <Card className="ruled overflow-hidden">
       {data.length === 0 ? (
-        <p className="p-10 text-center font-display text-xl font-extrabold">
-          No solves yet. Be the first name here.
-        </p>
+        <p className="p-10 text-center font-display text-xl font-extrabold">{t("empty")}</p>
       ) : (
         <table className="w-full">
           <thead className="sr-only">

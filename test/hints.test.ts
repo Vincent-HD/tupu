@@ -12,6 +12,9 @@ import {
   type Layer,
   type Technique,
 } from "../src/domain/solver.ts";
+import { hintTranslator } from "./support/i18n.ts";
+
+const t = hintTranslator("en");
 import { randomSquare, type Square } from "../src/domain/square.ts";
 
 const other = (layer: Layer): Layer => (layer === "number" ? "color" : "number");
@@ -159,19 +162,52 @@ describe("hint explanations", () => {
       }).pipe(Random.withSeed(`explain-${size}`)),
   );
 
+  const hiddenSingle = {
+    cell: 16,
+    layer: "number",
+    value: 0,
+    technique: "hidden-single",
+    level: 1,
+    line: { kind: "row", index: 3 },
+    reasons: [5],
+  } as const;
+
   it("names the line, the value and the tiles to look at", () => {
-    const { body } = explain({
-      cell: 16,
-      layer: "number",
-      value: 0,
-      technique: "hidden-single",
-      level: 1,
-      line: { kind: "row", index: 3 },
-      reasons: [5],
-    });
-    expect(body).toBe(
+    expect(explain(t, hiddenSingle).body).toBe(
       "Row 4 still needs a 1. Every other tile in row 4 without a number already has a 1 in its column (outlined), so it can only go here.",
     );
+  });
+
+  it("writes the hint in the player's language", () => {
+    expect(explain(hintTranslator("fr"), hiddenSingle).body).toBe(
+      "Il manque encore un 1 dans la ligne 4. Toutes les autres cases de la ligne 4 sans chiffre ont déjà un 1 dans leur colonne (entourées) : il ne peut aller qu'ici.",
+    );
+    expect(explain(hintTranslator("es"), { ...hiddenSingle, layer: "color" }).body).toContain(
+      "A la fila 4 todavía le falta el rojo.",
+    );
+  });
+
+  it("explains every technique in every language without a missing key", () => {
+    const techniques = [
+      "last-in-line",
+      "hidden-single",
+      "naked-single",
+      "pair-exclusion",
+      "pair-hidden-single",
+      "only-place-for-pair",
+      "deep-candidates",
+    ] as const;
+    for (const language of ["en", "fr", "es"] as const)
+      for (const technique of techniques)
+        for (const layer of ["number", "color"] as const) {
+          const { title, body } = explain(hintTranslator(language), {
+            ...hiddenSingle,
+            technique,
+            layer,
+            partner: 1,
+          });
+          expect(`${title} ${body}`, `${language} ${technique}`).not.toMatch(/[{}]|\.body|\.title/);
+        }
   });
 
   it("does not claim the tile holds a partner it does not have", () => {
@@ -183,9 +219,9 @@ describe("hint explanations", () => {
       level: 2,
       reasons: [],
     } as const;
-    expect(explain(step).body).not.toContain("This tile");
-    expect(explain({ ...step, holding: 1 }).body).toContain("This tile is already yellow.");
-    expect(explain({ ...step, layer: "color", holding: 1 }).body).toContain(
+    expect(explain(t, step).body).not.toContain("This tile");
+    expect(explain(t, { ...step, holding: 1 }).body).toContain("This tile is already yellow.");
+    expect(explain(t, { ...step, layer: "color", holding: 1 }).body).toContain(
       "This tile already holds a 2.",
     );
   });

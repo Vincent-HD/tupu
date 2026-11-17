@@ -1,6 +1,7 @@
 import { Context, Effect, Layer, Option, Schema } from "effect";
 import { Reactivity } from "effect/reactivity";
 import { Database } from "../db/database.ts";
+import { languages } from "../i18n/languages.ts";
 
 export const keyboardLayouts = ["auto", "qwerty", "azerty", "qwertz"] as const;
 export type KeyboardLayout = (typeof keyboardLayouts)[number];
@@ -20,6 +21,9 @@ export const Settings = Schema.Struct({
   showConflicts: flag(true),
   pairMatrix: flag(true),
   keepScreenOn: flag(true),
+  language: Schema.Literals(["auto", ...languages]).pipe(
+    Schema.withDecodingDefaultKey(Effect.succeed("auto")),
+  ),
   keyboardLayout: Schema.Literals(keyboardLayouts).pipe(
     Schema.withDecodingDefaultKey(Effect.succeed("auto")),
   ),

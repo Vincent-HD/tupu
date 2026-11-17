@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { colorAt } from "../../domain/palette.ts";
 import { Icon } from "./icons.tsx";
 import { ShapeGlyph } from "./shape.tsx";
@@ -29,6 +30,7 @@ export const Keypad = ({
     | { readonly numbers: ReadonlyArray<number>; readonly colors: ReadonlyArray<number> }
     | undefined;
 }) => {
+  const { t } = useTranslation(["play", "common"]);
   const badge = (count: number | undefined) =>
     count === undefined ? null : (
       <span
@@ -43,7 +45,7 @@ export const Keypad = ({
   const keyClass =
     "press relative flex h-12 min-w-0 sm:h-13 flex-1 cursor-pointer items-center justify-center rounded-xl border-[2.5px] border-ink shadow-hard-sm disabled:cursor-not-allowed disabled:opacity-40";
   return (
-    <div className="flex flex-col gap-2.5" aria-label="Values for the selected tile">
+    <div className="flex flex-col gap-2.5" aria-label={t("keypad.label")}>
       <div className="flex gap-2">
         {values.map((value) => (
           <button
@@ -51,7 +53,7 @@ export const Keypad = ({
             type="button"
             disabled={lockedNumber}
             data-pressed={number === value}
-            aria-label={`Number ${value + 1}`}
+            aria-label={t("keypad.number", { value: value + 1 })}
             onClick={() => onNumber(value)}
             className={`${keyClass} font-display text-2xl font-extrabold ${number === value ? "bg-ink text-paper" : "bg-card"}`}
           >
@@ -74,7 +76,7 @@ export const Keypad = ({
               type="button"
               disabled={lockedColor}
               data-pressed={color === value}
-              aria-label={`Color ${tile.name}`}
+              aria-label={t("keypad.color", { color: t(`common:colorInline.${tile.id}`) })}
               onClick={() => onColor(value)}
               className={`${keyClass} ${color === value ? "outline-[3px] outline-offset-2 outline-ink" : ""}`}
               style={{ backgroundColor: tile.fill }}

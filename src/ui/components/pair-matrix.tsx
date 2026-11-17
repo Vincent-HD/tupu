@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { colorAt } from "../../domain/palette.ts";
 import type { Board } from "../../domain/game.ts";
 
@@ -10,6 +11,7 @@ export const PairMatrix = ({
   focus: { readonly number: number; readonly color: number } | null;
   onFocus: (pair: { readonly number: number; readonly color: number } | null) => void;
 }) => {
+  const { t } = useTranslation(["play", "common"]);
   const { size } = board;
   const counts = new Map<number, number>();
   for (let cell = 0; cell < size * size; cell++) {
@@ -23,7 +25,7 @@ export const PairMatrix = ({
   return (
     <div className="mx-auto w-fit max-w-full">
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <p className="font-display font-extrabold">Pair tracker</p>
+        <p className="font-display font-extrabold">{t("pairs.title")}</p>
         <p className="text-sm font-bold text-ink-soft">
           {used}/{size * size}
         </p>
@@ -53,7 +55,15 @@ export const PairMatrix = ({
                 <button
                   key={color}
                   type="button"
-                  aria-label={`${colorAt(color).name} ${number + 1}: ${count === 0 ? "not placed" : count > 1 ? "placed twice" : "placed"}`}
+                  aria-label={t(
+                    count === 0 ? "pairs.empty" : count > 1 ? "pairs.twice" : "pairs.placed",
+                    {
+                      pair: t("common:pair", {
+                        color: t(`common:color.${colorAt(color).id}`),
+                        number: number + 1,
+                      }),
+                    },
+                  )}
                   onClick={() => onFocus(active ? null : { number, color })}
                   onMouseEnter={() => onFocus({ number, color })}
                   className={`flex aspect-square cursor-pointer items-center justify-center rounded-md border-2 text-xs font-extrabold transition-transform ${active ? "scale-110 border-ink" : "border-ink/30"} ${count > 1 ? "bg-danger text-white" : ""}`}

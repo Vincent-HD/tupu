@@ -1,13 +1,21 @@
 import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { monthDays, parseIsoDate, weekdayOf } from "../../domain/calendar.ts";
-import { dailyDifficulty, difficultyLabels } from "../../domain/difficulty.ts";
+import { dailyDifficulty } from "../../domain/difficulty.ts";
 import { formatDuration } from "../../domain/score.ts";
 import { Card, IconButton, SectionTitle } from "../components/ui.tsx";
 import { useSound } from "../hooks/use-sound.ts";
 import { actions, dailiesQuery, todayQuery } from "../queries.ts";
 
-const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+// Short weekday names from Monday, from a week that starts on one (2024-01-01).
+const weekdaysIn = (locale: string | undefined) =>
+  Array.from({ length: 7 }, (_, index) =>
+    new Date(Date.UTC(2024, 0, 1 + index)).toLocaleDateString(locale, {
+      weekday: "short",
+      timeZone: "UTC",
+    }),
+  );
 
 const monthKey = (cursor: { readonly year: number; readonly month: number }) =>
   `${cursor.year}-${String(cursor.month).padStart(2, "0")}`;
@@ -23,6 +31,8 @@ const parseMonth = (
 };
 
 export const ArchivePage = ({ month }: { month: string | undefined }) => {
+  const { t, i18n } = useTranslation(["archive", "common"]);
+  const locale = i18n.resolvedLanguage;
   const today = useSuspenseQuery(todayQuery).data.date;
   const navigate = useNavigate();
   const play = useSound();
@@ -51,7 +61,7 @@ export const ArchivePage = ({ month }: { month: string | undefined }) => {
   };
   const isCurrentMonth = cursor.year === current.year && cursor.month === current.month;
   const monthName = new Date(Date.UTC(cursor.year, cursor.month - 1, 15)).toLocaleDateString(
-    undefined,
+    locale,
     {
       month: "long",
       year: "numeric",
@@ -65,25 +75,31 @@ export const ArchivePage = ({ month }: { month: string | undefined }) => {
   return (
     <div className="mx-auto w-full max-w-4xl">
       <div className="mb-6 flex items-center gap-3">
-        <IconButton icon="back" label="Back home" onClick={() => void navigate({ to: "/" })} />
-        <SectionTitle kicker="Every day unlocked">Daily archive</SectionTitle>
+        <IconButton
+          icon="back"
+          label={t("common:action.backHome")}
+          onClick={() => void navigate({ to: "/" })}
+        />
+        <SectionTitle kicker={t("kicker")}>{t("title")}</SectionTitle>
       </div>
       <Card className="p-4 sm:p-6">
         <div className="mb-5 flex items-center justify-between gap-3">
-          <IconButton icon="chevronLeft" label="Previous month" onClick={() => shift(-1)} />
+          <IconButton icon="chevronLeft" label={t("previousMonth")} onClick={() => shift(-1)} />
           <div className="text-center">
             <p className="font-display text-2xl font-extrabold capitalize">{monthName}</p>
-            <p className="text-sm font-bold text-ink-soft">{solvedCount} solved this month</p>
+            <p className="text-sm font-bold text-ink-soft">
+              {t("solvedThisMonth", { count: solvedCount })}
+            </p>
           </div>
           <IconButton
             icon="chevronRight"
-            label="Next month"
+            label={t("nextMonth")}
             disabled={isCurrentMonth}
             onClick={() => shift(1)}
           />
         </div>
         <div className="grid grid-cols-7 gap-1.5 sm:gap-2.5">
-          {weekdays.map((day) => (
+          {weekdaysIn(locale).map((day) => (
             <p
               key={day}
               className="text-center text-xs font-bold tracking-wide text-ink-soft uppercase"
@@ -117,8 +133,8 @@ export const ArchivePage = ({ month }: { month: string | undefined }) => {
                   {best !== null
                     ? formatDuration(best)
                     : playing
-                      ? "in progress"
-                      : difficultyLabels[difficulty]}
+                      ? t("inProgress")
+                      : t(`common:difficulty.${difficulty}`)}
                 </span>
                 {best !== null && (
                   <span className="absolute top-1 right-1.5 text-sm font-extrabold">✓</span>
@@ -127,10 +143,7 @@ export const ArchivePage = ({ month }: { month: string | undefined }) => {
             );
           })}
         </div>
-        <p className="mt-5 text-sm text-ink-soft">
-          Difficulty follows the week: Monday easy, Tuesday and Wednesday medium, Thursday and
-          Friday tricky, Saturday hard, Sunday expert.
-        </p>
+        <p className="mt-5 text-sm text-ink-soft">{t("schedule")}</p>
       </Card>
     </div>
   );

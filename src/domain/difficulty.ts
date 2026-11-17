@@ -21,28 +21,6 @@ export const presets: Readonly<Record<Difficulty, PuzzleSpec>> = {
   expert: { size: 7, level: 3, density: "sparse" },
 };
 
-export const difficultyLabels: Readonly<Record<Difficulty, string>> = {
-  easy: "Easy",
-  medium: "Medium",
-  tricky: "Tricky",
-  hard: "Hard",
-  expert: "Expert",
-};
-
-export const levelLabels: Readonly<Record<LogicLevel, string>> = {
-  1: "Line logic",
-  2: "Pair logic",
-  3: "Pair hunting",
-  4: "Deep logic",
-};
-
-export const levelDescriptions: Readonly<Record<LogicLevel, string>> = {
-  1: "Each layer on its own, like a mini sudoku.",
-  2: "Combine numbers and colors through used pairs.",
-  3: "Find the one tile a missing pair can still reach.",
-  4: "Chains of eliminations across the whole board.",
-};
-
 export const densityKeepRatio: Readonly<Record<ClueDensity, number>> = {
   generous: 0.5,
   balanced: 0.32,

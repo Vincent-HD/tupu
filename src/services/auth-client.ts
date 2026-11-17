@@ -1,6 +1,7 @@
 import { passkeyClient } from "@better-auth/passkey/client";
 import { createAuthClient } from "better-auth/client";
 import { emailOTPClient } from "better-auth/client/plugins";
+import i18next from "i18next";
 import { Context, Effect, Layer, Schema } from "effect";
 import { FetchHttpClient } from "effect/http";
 import type { Account } from "../api/rpc.ts";
@@ -86,7 +87,14 @@ export class AuthClient extends Context.Service<
           Effect.as(accounts.signIn(toAccount(result)), toAccount(result));
 
         const sendCode = Effect.fn("AuthClient.sendCode")(function* (email: string) {
-          yield* call(() => client.emailOtp.sendVerificationOtp({ email, type: "sign-in" }));
+          yield* call(() =>
+            client.emailOtp.sendVerificationOtp({
+              email,
+              type: "sign-in",
+              // The email is written in the language the app is showing.
+              fetchOptions: { headers: { "Accept-Language": i18next.resolvedLanguage ?? "en" } },
+            }),
+          );
         });
 
         const verifyCode = Effect.fn("AuthClient.verifyCode")(function* (input: {

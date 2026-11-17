@@ -1,6 +1,8 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useSyncExternalStore } from "react";
+import { useTranslation } from "react-i18next";
+import { applyLanguage } from "../i18n/i18n.ts";
 import { Icon, type IconName } from "./components/icons.tsx";
 import { Wordmark } from "./components/logo.tsx";
 import { PwaBanner } from "./components/pwa-banner.tsx";
@@ -43,6 +45,7 @@ const useTheme = () => {
   useEffect(() => {
     actions.configureSound({ enabled: settings.sound, volume: settings.volume });
   }, [settings.sound, settings.volume]);
+  useEffect(() => applyLanguage(settings.language), [settings.language]);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
     document
@@ -63,32 +66,35 @@ type NavPath = "/" | "/archive" | "/stats" | "/leaderboard" | "/rules" | "/setti
 const navItems: ReadonlyArray<{
   readonly to: NavPath;
   readonly icon: IconName;
-  readonly label: string;
+  readonly label: "archive" | "stats" | "leaderboard" | "rules" | "settings";
 }> = [
-  { to: "/archive", icon: "calendar", label: "Archive" },
-  { to: "/stats", icon: "chart", label: "Stats" },
-  { to: "/leaderboard", icon: "trophy", label: "Leaderboard" },
-  { to: "/rules", icon: "book", label: "How to play" },
-  { to: "/settings", icon: "gear", label: "Settings" },
+  { to: "/archive", icon: "calendar", label: "archive" },
+  { to: "/stats", icon: "chart", label: "stats" },
+  { to: "/leaderboard", icon: "trophy", label: "leaderboard" },
+  { to: "/rules", icon: "book", label: "rules" },
+  { to: "/settings", icon: "gear", label: "settings" },
 ];
 
 const focusedPaths = ["/play/", "/replay/", "/tutorial", "/login"];
 
 const SyncBadge = () => {
+  const { t } = useTranslation("shell");
   const sync = useQuery(syncQuery).data;
   if (!sync) return null;
   const { status } = sync.state;
   const offline = status === "offline" || status === "expired";
   const label =
     status === "expired"
-      ? "Session expired: sign in again to sync"
+      ? t("sync.expired")
       : offline
-        ? `Offline${sync.pending ? `: ${sync.pending} change${sync.pending > 1 ? "s" : ""} waiting` : ""}`
+        ? sync.pending
+          ? t("sync.offlinePending", { count: sync.pending })
+          : t("sync.offline")
         : status === "syncing"
-          ? "Syncing"
+          ? t("sync.syncing")
           : sync.pending
-            ? "Waiting to sync"
-            : "All games synced";
+            ? t("sync.waiting")
+            : t("sync.synced");
   return (
     <Link
       to={status === "expired" ? "/login" : "/settings"}
@@ -102,6 +108,7 @@ const SyncBadge = () => {
 };
 
 export const AppShell = () => {
+  const { t } = useTranslation("shell");
   const { settings, dark } = useTheme();
   const updateSettings = useMutation({ mutationFn: actions.updateSettings });
   const account = useQuery(accountQuery).data;
@@ -111,10 +118,10 @@ export const AppShell = () => {
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-30 border-b-[2.5px] border-ink bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:py-3">
-          <Link to="/" aria-label="Tupu home">
+          <Link to="/" aria-label={t("home")}>
             <Wordmark />
           </Link>
-          <nav className="ml-auto hidden items-center gap-1 md:flex" aria-label="Main">
+          <nav className="ml-auto hidden items-center gap-1 md:flex" aria-label={t("mainNav")}>
             {navItems.map((item) => (
               <Link
                 key={item.to}
@@ -122,7 +129,7 @@ export const AppShell = () => {
                 className="flex items-center gap-1.5 rounded-lg border-2 border-transparent px-2.5 py-1.5 text-sm font-bold hover:border-ink"
                 activeProps={{ className: "border-ink! bg-marker" }}
               >
-                <Icon name={item.icon} /> {item.label}
+                <Icon name={item.icon} /> {t(`nav.${item.label}`)}
               </Link>
             ))}
           </nav>
@@ -139,19 +146,19 @@ export const AppShell = () => {
                 to="/login"
                 className="flex items-center gap-1.5 rounded-full border-2 border-ink bg-marker px-3 py-1 text-sm font-bold whitespace-nowrap"
               >
-                <Icon name="user" /> Sign in
+                <Icon name="user" /> {t("signIn")}
               </Link>
             )}
             {account && <SyncBadge />}
             <IconButton
               icon={dark ? "sun" : "moon"}
-              label={dark ? "Switch to the light theme" : "Switch to the dark theme"}
+              label={dark ? t("theme.toLight") : t("theme.toDark")}
               className="size-10 text-lg"
               onClick={() => updateSettings.mutate({ theme: dark ? "light" : "dark" })}
             />
             <IconButton
               icon={settings.sound ? "soundOn" : "soundOff"}
-              label={settings.sound ? "Mute sounds" : "Turn sounds on"}
+              label={settings.sound ? t("sound.mute") : t("sound.unmute")}
               className="size-10 text-lg"
               onClick={() => updateSettings.mutate({ sound: !settings.sound })}
             />
@@ -163,29 +170,29 @@ export const AppShell = () => {
         <Outlet />
       </main>
       <footer className="hidden px-4 pb-8 text-center text-sm text-ink-soft md:block">
-        {account
-          ? "Your games live on this device and sync to your account whenever you are online."
-          : "Your games live on this device. Sign in to sync them and join the leaderboards."}
-        <span className="mt-1 block">For Tupu, a very good cat. 🐾</span>
+        {account ? t("footer.synced") : t("footer.local")}
+        <span className="mt-1 block">{t("footer.dedication")}</span>
       </footer>
       {!focused && (
         <nav
           className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex justify-around rounded-2xl border-[2.5px] border-ink bg-card p-1.5 shadow-hard md:hidden"
-          aria-label="Main"
+          aria-label={t("mainNav")}
         >
-          {[{ to: "/" as const, icon: "grid" as const, label: "Play" }, ...navItems].map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              aria-label={item.label}
-              activeOptions={{ exact: item.to === "/" }}
-              className="flex flex-1 flex-col items-center rounded-xl py-1.5 text-xl"
-              activeProps={{ className: "bg-marker" }}
-            >
-              <Icon name={item.icon} />
-              <span className="text-[10px] font-bold">{item.label.split(" ")[0]}</span>
-            </Link>
-          ))}
+          {[{ to: "/" as const, icon: "grid" as const, label: "play" as const }, ...navItems].map(
+            (item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                aria-label={t(`nav.${item.label}`)}
+                activeOptions={{ exact: item.to === "/" }}
+                className="flex flex-1 flex-col items-center rounded-xl py-1.5 text-xl"
+                activeProps={{ className: "bg-marker" }}
+              >
+                <Icon name={item.icon} />
+                <span className="text-[10px] font-bold">{t(`tab.${item.label}`)}</span>
+              </Link>
+            ),
+          )}
         </nav>
       )}
       <Suspense fallback={null}>

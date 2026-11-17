@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { formatLongDate } from "../../domain/calendar.ts";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
+import { formatLongDate, formatShortDate } from "../../domain/calendar.ts";
 import {
   asDifficulty,
   asLevel,
   difficulties,
-  difficultyLabels,
-  levelLabels,
   presets,
   type Difficulty,
 } from "../../domain/difficulty.ts";
@@ -33,15 +33,8 @@ const difficultyTone: Readonly<Record<Difficulty, Tone>> = {
   expert: "lilac",
 };
 
-const difficultyBlurb: Readonly<Record<Difficulty, string>> = {
-  easy: "Plenty of clues, one layer at a time.",
-  medium: "Same logic, far fewer clues.",
-  tricky: "Numbers and colors start talking.",
-  hard: "Hunt down the last unplaced pairs.",
-  expert: "A 7×7 sheet for long coffees.",
-};
-
 export const HomePage = () => {
+  const { t } = useTranslation(["home", "common"]);
   const today = useSuspenseQuery(todayQuery).data;
   const play = useSound();
   const navigate = useNavigate();
@@ -59,23 +52,19 @@ export const HomePage = () => {
       <section className="grid gap-6 md:grid-cols-[1.25fr_1fr]">
         <div className="flex flex-col justify-center">
           <p className="text-sm font-bold tracking-[0.25em] text-ink-soft uppercase">
-            A two-layer logic puzzle
+            {t("hero.kicker")}
           </p>
           <h1 className="mt-2 font-display text-4xl leading-[0.95] font-extrabold tracking-tight sm:text-6xl">
-            Every number.
+            {t("hero.line1")}
             <br />
-            Every color.
+            {t("hero.line2")}
             <br />
             <span className="relative inline-block">
               <span className="absolute inset-x-0 bottom-1 h-4 -rotate-1 bg-marker" />
-              <span className="relative">Every pair once.</span>
+              <span className="relative">{t("hero.line3")}</span>
             </span>
           </h1>
-          <p className="mt-4 max-w-md text-base text-ink-soft sm:text-lg">
-            Fill each tile with a number and a color. Rows and columns never repeat either, and no
-            two tiles share the same combination. Play as much as you like, even offline. Sign in to
-            sync your games across devices and join the leaderboards.
-          </p>
+          <p className="mt-4 max-w-md text-base text-ink-soft sm:text-lg">{t("hero.body")}</p>
         </div>
         <DailyCard
           date={today.date}
@@ -88,7 +77,7 @@ export const HomePage = () => {
       <ContinueSection />
 
       <section>
-        <SectionTitle kicker="Unlimited">Quick play</SectionTitle>
+        <SectionTitle kicker={t("quick.kicker")}>{t("quick.title")}</SectionTitle>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {difficulties.map((difficulty, index) => (
             <button
@@ -100,19 +89,19 @@ export const HomePage = () => {
             >
               <span className="flex w-full items-center justify-between">
                 <span className="font-display text-2xl font-extrabold">
-                  {difficultyLabels[difficulty]}
+                  {t(`common:difficulty.${difficulty}`)}
                 </span>
                 <span className="rounded-md border-2 border-ink bg-card px-1.5 text-sm font-bold">
                   {presets[difficulty].size}×{presets[difficulty].size}
                 </span>
               </span>
-              <span className="mt-2 text-sm leading-snug">{difficultyBlurb[difficulty]}</span>
+              <span className="mt-2 text-sm leading-snug">{t(`blurb.${difficulty}`)}</span>
               <span className="mt-3 text-xs font-bold tracking-wide uppercase opacity-70">
-                {levelLabels[presets[difficulty].level]}
+                {t(`common:level.${presets[difficulty].level}`)}
               </span>
               {starting === difficulty && (
                 <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-card/80 font-bold">
-                  Shuffling…
+                  {t("shuffling")}
                 </span>
               )}
             </button>
@@ -125,43 +114,43 @@ export const HomePage = () => {
           to="/custom"
           icon="sliders"
           tone="marker"
-          title="Custom puzzle"
-          text="Pick the size, the logic and the clue density. Share a seed with friends."
+          title={t("cards.custom.title")}
+          text={t("cards.custom.text")}
         />
         <NavCard
           to="/archive"
           icon="calendar"
           tone="sky"
-          title="Daily archive"
-          text="Every past daily, unlocked. Fill in the gaps of your calendar."
+          title={t("cards.archive.title")}
+          text={t("cards.archive.text")}
         />
         <NavCard
           to="/tutorial"
           icon="sparkle"
           tone="mint"
-          title="Guided tutorial"
-          text="Solve a small board step by step with explanations."
+          title={t("cards.tutorial.title")}
+          text={t("cards.tutorial.text")}
         />
         <NavCard
           to="/stats"
           icon="chart"
           tone="lilac"
-          title="Your stats"
-          text="Streaks, best times and how you solve."
+          title={t("cards.stats.title")}
+          text={t("cards.stats.text")}
         />
         <NavCard
           to="/leaderboard"
           icon="trophy"
           tone="tangerine"
-          title="Leaderboard"
-          text="Race everyone on the same boards."
+          title={t("cards.leaderboard.title")}
+          text={t("cards.leaderboard.text")}
         />
         <NavCard
           to="/rules"
           icon="book"
           tone="rose"
-          title="How to play"
-          text="Three rules and four kinds of deduction."
+          title={t("cards.rules.title")}
+          text={t("cards.rules.text")}
         />
       </section>
 
@@ -181,6 +170,7 @@ const DailyCard = ({
   busy: boolean;
   onPlay: () => void;
 }) => {
+  const { t, i18n } = useTranslation(["home", "common"]);
   const entries = useQuery(dailiesQuery({ from: date, to: date })).data ?? [];
   const solved = entries.filter((game) => game.status === "solved");
   const best = solved.reduce<GameSummary | undefined>(
@@ -192,14 +182,20 @@ const DailyCard = ({
   return (
     <Card tone="paper" tilt="right" className="ruled flex flex-col p-6">
       <span className="tape -top-3 right-8" />
-      <p className="text-sm font-bold tracking-[0.2em] text-ink-soft uppercase">Today's puzzle</p>
-      <p className="mt-1 font-display text-3xl font-extrabold">{formatLongDate(date)}</p>
+      <p className="text-sm font-bold tracking-[0.2em] text-ink-soft uppercase">
+        {t("daily.kicker")}
+      </p>
+      <p className="mt-1 font-display text-3xl font-extrabold">
+        {formatLongDate(date, i18n.resolvedLanguage)}
+      </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Chip tone={difficultyTone[difficulty]}>{difficultyLabels[difficulty]}</Chip>
+        <Chip tone={difficultyTone[difficulty]}>{t(`common:difficulty.${difficulty}`)}</Chip>
         <Chip>
           {presets[difficulty].size}×{presets[difficulty].size}
         </Chip>
-        {best && <Chip tone="mint">Solved · {formatDuration(best.elapsed_ms)}</Chip>}
+        {best && (
+          <Chip tone="mint">{t("daily.solved", { time: formatDuration(best.elapsed_ms) })}</Chip>
+        )}
       </div>
       <div className="mt-auto pt-6">
         <Button
@@ -211,12 +207,12 @@ const DailyCard = ({
           className="w-full"
         >
           {busy
-            ? "Shuffling…"
+            ? t("shuffling")
             : playing
-              ? "Continue"
+              ? t("continue")
               : best
-                ? "See your solve"
-                : "Play today's puzzle"}
+                ? t("daily.seeSolve")
+                : t("daily.play")}
         </Button>
       </div>
     </Card>
@@ -224,12 +220,13 @@ const DailyCard = ({
 };
 
 const ContinueSection = () => {
+  const { t, i18n } = useTranslation(["home", "common"]);
   const games = useSuspenseQuery(inProgressQuery).data;
   const remove = useMutation({ mutationFn: actions.removeGame });
   if (games.length === 0) return null;
   return (
     <section>
-      <SectionTitle kicker="Unfinished">Pick up where you left off</SectionTitle>
+      <SectionTitle kicker={t("unfinished.kicker")}>{t("unfinished.title")}</SectionTitle>
       <div className="flex gap-4 overflow-x-auto pt-1 pr-2 pb-3 pl-1">
         {games.slice(0, 8).map((game) => (
           <Card key={game.id} className="flex w-60 shrink-0 flex-col gap-2 p-4">
@@ -237,18 +234,24 @@ const ContinueSection = () => {
               <div>
                 <p className="font-display text-lg font-extrabold">
                   {game.mode === "daily"
-                    ? `Daily ${game.daily_date}`
+                    ? t("unfinished.daily", {
+                        date: formatShortDate(game.daily_date ?? "", i18n.resolvedLanguage),
+                      })
                     : game.mode === "quick"
-                      ? "Quick play"
-                      : "Custom"}
+                      ? t("quick.title")
+                      : t("unfinished.custom")}
                 </p>
                 <p className="text-sm text-ink-soft">
-                  {`${labelFor(game)} · ${game.size}×${game.size} · ${formatDuration(game.elapsed_ms)}`}
+                  {t("unfinished.summary", {
+                    label: labelFor(game, t),
+                    size: game.size,
+                    time: formatDuration(game.elapsed_ms),
+                  })}
                 </p>
               </div>
               <IconButton
                 icon="trash"
-                label="Discard"
+                label={t("unfinished.discard")}
                 className="size-9 text-base"
                 onClick={() => remove.mutate(game.id)}
               />
@@ -258,7 +261,7 @@ const ContinueSection = () => {
               params={{ gameId: game.id }}
               className="press inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border-[2.5px] border-ink bg-marker px-3 text-sm font-bold shadow-hard"
             >
-              <Icon name="play" /> Continue
+              <Icon name="play" /> {t("continue")}
             </Link>
           </Card>
         ))}
@@ -299,6 +302,7 @@ const NavCard = ({
 );
 
 const StatsStrip = () => {
+  const { t } = useTranslation(["home", "common"]);
   const stats = useQuery(statsQuery).data;
   if (!stats || stats.solved === 0) return null;
   return (
@@ -307,10 +311,10 @@ const StatsStrip = () => {
       className="press grid grid-cols-2 gap-3 rounded-2xl border-[2.5px] border-ink bg-ink p-4 text-paper shadow-hard sm:grid-cols-4"
     >
       {[
-        ["Solved", `${stats.solved}`],
-        ["Clean solves", `${stats.perfect}`],
-        ["Daily streak", `${stats.currentStreak}`],
-        ["Time played", formatDuration(stats.totalTimeMs)],
+        [t("strip.solved"), `${stats.solved}`],
+        [t("strip.perfect"), `${stats.perfect}`],
+        [t("strip.streak"), `${stats.currentStreak}`],
+        [t("strip.time"), formatDuration(stats.totalTimeMs)],
       ].map(([label, value]) => (
         <div key={label}>
           <p className="text-xs font-bold tracking-widest uppercase opacity-70">{label}</p>
@@ -321,7 +325,9 @@ const StatsStrip = () => {
   );
 };
 
-const labelFor = (game: GameSummary) => {
+const labelFor = (game: GameSummary, t: TFunction<["home", "common"]>) => {
   const difficulty = asDifficulty(game.difficulty);
-  return difficulty ? difficultyLabels[difficulty] : levelLabels[asLevel(game.level)];
+  return difficulty
+    ? t(`common:difficulty.${difficulty}`)
+    : t(`common:level.${asLevel(game.level)}`);
 };

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Wordmark } from "./logo.tsx";
 import { Button, Card } from "./ui.tsx";
 
@@ -9,6 +10,7 @@ export const ElsewhereScreen = ({
   moved: boolean;
   onUseHere: () => Promise<void>;
 }) => {
+  const { t } = useTranslation("ui");
   const [busy, setBusy] = useState(false);
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-10">
@@ -16,12 +18,9 @@ export const ElsewhereScreen = ({
       <Card className="ruled w-full max-w-md p-6">
         <span className="tape -top-3 right-8" />
         <p className="font-display text-2xl font-extrabold">
-          {moved ? "Tupu moved to another window" : "Tupu is open in another window"}
+          {moved ? t("elsewhere.moved") : t("elsewhere.open")}
         </p>
-        <p className="mt-2 leading-snug text-ink-soft">
-          Your puzzles live in one database on this device, and only one window can use it at a
-          time.
-        </p>
+        <p className="mt-2 leading-snug text-ink-soft">{t("elsewhere.body")}</p>
         <Button
           tone="ink"
           size="lg"
@@ -33,7 +32,7 @@ export const ElsewhereScreen = ({
             void onUseHere();
           }}
         >
-          {busy ? "Switching…" : "Use Tupu here"}
+          {busy ? t("elsewhere.switching") : t("elsewhere.useHere")}
         </Button>
       </Card>
     </div>

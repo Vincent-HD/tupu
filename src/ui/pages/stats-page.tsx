@@ -5,21 +5,30 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
+import type { TFunction } from "i18next";
 import { useMemo } from "react";
-import { difficultyLabels, type Difficulty } from "../../domain/difficulty.ts";
+import { useTranslation } from "react-i18next";
+import { type Difficulty } from "../../domain/difficulty.ts";
 import { formatDuration } from "../../domain/score.ts";
 import type { DifficultyStats, PlayerStats } from "../../services/stats.ts";
 import { Card, IconButton, Segmented, SectionTitle } from "../components/ui.tsx";
 import { statsQuery } from "../queries.ts";
 
+type T = TFunction<["stats", "common"]>;
+
 export const StatsPage = ({ difficulty }: { difficulty: Difficulty }) => {
+  const { t } = useTranslation(["stats", "common"]);
   const stats = useSuspenseQuery(statsQuery).data;
   const navigate = useNavigate();
   return (
     <div className="mx-auto w-full max-w-5xl">
       <div className="mb-6 flex items-center gap-3">
-        <IconButton icon="back" label="Back home" onClick={() => void navigate({ to: "/" })} />
-        <SectionTitle kicker="Your notebook">Stats</SectionTitle>
+        <IconButton
+          icon="back"
+          label={t("common:action.backHome")}
+          onClick={() => void navigate({ to: "/" })}
+        />
+        <SectionTitle kicker={t("kicker")}>{t("title")}</SectionTitle>
       </div>
       <StatsView stats={stats} difficulty={difficulty} />
     </div>
@@ -29,23 +38,29 @@ export const StatsPage = ({ difficulty }: { difficulty: Difficulty }) => {
 const features = tableFeatures({});
 const column = createColumnHelper<typeof features, DifficultyStats>();
 const durationOrDash = (value: number | null) => (value === null ? "—" : formatDuration(value));
-const difficultyColumns = column.columns([
-  column.accessor("difficulty", {
-    header: "Difficulty",
-    cell: (info) => difficultyLabels[info.getValue()],
-  }),
-  column.accessor("solved", { header: "Solved" }),
-  column.accessor("perfect", { header: "Clean" }),
-  column.accessor("bestMs", { header: "Best", cell: (info) => durationOrDash(info.getValue()) }),
-  column.accessor("averageMs", {
-    header: "Average",
-    cell: (info) => durationOrDash(info.getValue()),
-  }),
-]);
+const difficultyColumns = (t: T) =>
+  column.columns([
+    column.accessor("difficulty", {
+      header: t("table.difficulty"),
+      cell: (info) => t(`common:difficulty.${info.getValue()}`),
+    }),
+    column.accessor("solved", { header: t("table.solved") }),
+    column.accessor("perfect", { header: t("table.perfect") }),
+    column.accessor("bestMs", {
+      header: t("table.best"),
+      cell: (info) => durationOrDash(info.getValue()),
+    }),
+    column.accessor("averageMs", {
+      header: t("table.average"),
+      cell: (info) => durationOrDash(info.getValue()),
+    }),
+  ]);
 
 const DifficultyTable = ({ rows }: { rows: ReadonlyArray<DifficultyStats> }) => {
+  const { t } = useTranslation(["stats", "common"]);
   const data = useMemo(() => [...rows], [rows]);
-  const table = useTable({ features, columns: difficultyColumns, data });
+  const columns = useMemo(() => difficultyColumns(t), [t]);
+  const table = useTable({ features, columns, data });
   return (
     <table className="w-full min-w-md text-left">
       <thead>
@@ -82,11 +97,21 @@ const DifficultyTable = ({ rows }: { rows: ReadonlyArray<DifficultyStats> }) => 
 
 const wholeNumber = (value: number) => (Number.isInteger(value) ? String(value) : "");
 
-const shortDate = (isoDate: string) => isoDate.slice(5).replace("-", "/");
+// Only the 1st and the 15th of each month get a tick label.
+const tickDate = (isoDate: string, locale: string | undefined) =>
+  isoDate.endsWith("-01") || isoDate.endsWith("-15")
+    ? new Date(`${isoDate}T12:00:00Z`).toLocaleDateString(locale, {
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      })
+    : "";
 
 const LastFourWeeksChart = ({ days }: { days: PlayerStats["lastFourWeeks"] }) => {
+  const { t, i18n } = useTranslation("stats");
+  const locale = i18n.resolvedLanguage;
   const definition = useMemo(() => {
-    const rows = days.map((day) => ({ ...day, label: shortDate(day.date) }));
+    const rows = days.map((day) => ({ ...day, label: day.date }));
     return defineChart({
       marks: [
         barY(rows, {
@@ -101,8 +126,7 @@ const LastFourWeeksChart = ({ days }: { days: PlayerStats["lastFourWeeks"] }) =>
           scale: () => scaleBand<string>().padding(0.2),
           axis: {
             ticks: {
-              format: (value: string) =>
-                value.endsWith("/01") || value.endsWith("/15") ? value : "",
+              format: (value: string) => tickDate(value, locale),
             },
           },
         },
@@ -110,24 +134,25 @@ const LastFourWeeksChart = ({ days }: { days: PlayerStats["lastFourWeeks"] }) =>
           scale: scaleLinear,
           nice: true,
           grid: true,
-          axis: { label: "Solved", ticks: { count: 4, format: wholeNumber } },
+          axis: { label: t("chart.solvedAxis"), ticks: { count: 4, format: wholeNumber } },
         },
       },
     });
-  }, [days]);
+  }, [days, locale, t]);
   return (
     <Chart
       definition={definition}
       height={200}
       initialWidth={640}
-      ariaLabel="Puzzles solved per day over the last four weeks"
-      ariaDescription="Yellow bars mark days with a solved daily puzzle."
+      ariaLabel={t("chart.weeksLabel")}
+      ariaDescription={t("chart.weeksDescription")}
       className="text-ink"
     />
   );
 };
 
 const SolveTimesChart = ({ times }: { times: ReadonlyArray<number> }) => {
+  const { t } = useTranslation("stats");
   const definition = useMemo(() => {
     const bucketCount = Math.min(8, Math.max(3, Math.ceil(Math.sqrt(times.length))));
     const min = Math.min(...times);
@@ -144,37 +169,42 @@ const SolveTimesChart = ({ times }: { times: ReadonlyArray<number> }) => {
     return defineChart({
       marks: [barY(rows, { x: "label", y: "count", fill: "#ff9f43", inset: 2 })],
       scales: {
-        x: { scale: () => scaleBand<string>().padding(0.15), axis: { label: "Solve time from" } },
+        x: { scale: () => scaleBand<string>().padding(0.15), axis: { label: t("chart.timeAxis") } },
         y: {
           scale: scaleLinear,
           nice: true,
           grid: true,
-          axis: { label: "Solves", ticks: { count: 4, format: wholeNumber } },
+          axis: { label: t("chart.solvesAxis"), ticks: { count: 4, format: wholeNumber } },
         },
       },
     });
-  }, [times]);
+  }, [times, t]);
   return (
     <Chart
       definition={definition}
       height={220}
       initialWidth={640}
-      ariaLabel="Distribution of solve times"
+      ariaLabel={t("chart.timesLabel")}
       className="text-ink"
     />
   );
 };
 
 const StatsView = ({ stats, difficulty }: { stats: PlayerStats; difficulty: Difficulty }) => {
+  const { t, i18n } = useTranslation(["stats", "common"]);
+  const average = new Intl.NumberFormat(i18n.resolvedLanguage, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
   const navigate = useNavigate();
   const selected = stats.byDifficulty.find((entry) => entry.difficulty === difficulty);
   const hero: ReadonlyArray<readonly [string, string, string]> = [
-    ["Solved", `${stats.solved}`, "bg-mint"],
-    ["Clean solves", `${stats.perfect}`, "bg-marker"],
-    ["Daily streak", `${stats.currentStreak}`, "bg-tangerine"],
-    ["Best streak", `${stats.bestStreak}`, "bg-rose"],
-    ["Time played", formatDuration(stats.totalTimeMs), "bg-sky"],
-    ["In progress", `${stats.inProgress}`, "bg-lilac"],
+    [t("hero.solved"), `${stats.solved}`, "bg-mint"],
+    [t("hero.perfect"), `${stats.perfect}`, "bg-marker"],
+    [t("hero.streak"), `${stats.currentStreak}`, "bg-tangerine"],
+    [t("hero.bestStreak"), `${stats.bestStreak}`, "bg-rose"],
+    [t("hero.time"), formatDuration(stats.totalTimeMs), "bg-sky"],
+    [t("hero.inProgress"), `${stats.inProgress}`, "bg-lilac"],
   ];
   return (
     <div className="flex flex-col gap-6">
@@ -191,42 +221,42 @@ const StatsView = ({ stats, difficulty }: { stats: PlayerStats; difficulty: Diff
       </div>
 
       <Card className="p-5">
-        <p className="font-display text-xl font-extrabold">Last four weeks</p>
-        <p className="mb-3 text-sm text-ink-soft">
-          Puzzles solved per day. Yellow days include a solved daily.
-        </p>
+        <p className="font-display text-xl font-extrabold">{t("weeks.title")}</p>
+        <p className="mb-3 text-sm text-ink-soft">{t("weeks.description")}</p>
         <LastFourWeeksChart days={stats.lastFourWeeks} />
       </Card>
 
       <Card className="overflow-x-auto p-5">
-        <p className="mb-3 font-display text-xl font-extrabold">By difficulty</p>
+        <p className="mb-3 font-display text-xl font-extrabold">{t("byDifficulty")}</p>
         <DifficultyTable rows={stats.byDifficulty} />
         <p className="mt-4 text-sm text-ink-soft">
-          {stats.custom} custom puzzle{stats.custom === 1 ? "" : "s"} solved, ranked per size and
-          logic on the leaderboard. On average {stats.averageHints.toFixed(1)} hints and{" "}
-          {stats.averageChecks.toFixed(1)} checks per solve.
+          {t("customSolved", { count: stats.custom })}{" "}
+          {t("averages", {
+            hints: average.format(stats.averageHints),
+            checks: average.format(stats.averageChecks),
+          })}
         </p>
       </Card>
 
       <Card className="p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="font-display text-xl font-extrabold">Solve times</p>
+          <p className="font-display text-xl font-extrabold">{t("solveTimes")}</p>
           <Segmented
-            label="Difficulty"
+            label={t("table.difficulty")}
             value={difficulty}
             onChange={(next) =>
               void navigate({ to: "/stats", search: { difficulty: next }, replace: true })
             }
             options={stats.byDifficulty.map((entry) => ({
               value: entry.difficulty,
-              label: difficultyLabels[entry.difficulty],
+              label: t(`common:difficulty.${entry.difficulty}`),
             }))}
           />
         </div>
         {selected && selected.times.length > 0 ? (
           <SolveTimesChart times={selected.times} />
         ) : (
-          <p className="py-8 text-center font-bold text-ink-soft">No solves here yet.</p>
+          <p className="py-8 text-center font-bold text-ink-soft">{t("noSolves")}</p>
         )}
       </Card>
     </div>

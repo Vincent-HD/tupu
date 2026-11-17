@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { applyUpdate, useOnline, usePwa } from "../../pwa/pwa.ts";
 import { Icon } from "./icons.tsx";
 import { Button } from "./ui.tsx";
@@ -14,6 +15,7 @@ const readFlag = () => {
 };
 
 export const PwaBanner = () => {
+  const { t } = useTranslation("ui");
   const pwa = usePwa();
   const online = useOnline();
   const [offlineSeen, setOfflineSeen] = useState(readFlag);
@@ -46,9 +48,9 @@ export const PwaBanner = () => {
     return (
       <div className={`${base} bg-marker`} role="status">
         <Icon name="sparkle" className="shrink-0 text-xl" />
-        <span className="flex-1 text-sm">A fresh version is ready. Your progress is saved.</span>
+        <span className="flex-1 text-sm">{t("pwa.update")}</span>
         <Button size="sm" tone="ink" onClick={applyUpdate}>
-          Reload
+          {t("pwa.reload")}
         </Button>
       </div>
     );
@@ -56,9 +58,7 @@ export const PwaBanner = () => {
     return (
       <div className={`${base} bg-paper-deep`} role="status">
         <Icon name="check" className="shrink-0 text-xl" />
-        <span className="text-sm">
-          Offline. Keep playing: your games sync as soon as you are back online.
-        </span>
+        <span className="text-sm">{t("pwa.offline")}</span>
       </div>
     );
   if (pwa.offlineReady && !offlineSeen)
@@ -69,9 +69,7 @@ export const PwaBanner = () => {
         className={`${base} cursor-pointer bg-mint text-left`}
       >
         <Icon name="download" className="shrink-0 text-xl" />
-        <span className="flex-1 text-sm">
-          Ready to play offline. Your games sync whenever you reconnect.
-        </span>
+        <span className="flex-1 text-sm">{t("pwa.offlineReady")}</span>
         <Icon name="x" className="shrink-0" />
       </button>
     );

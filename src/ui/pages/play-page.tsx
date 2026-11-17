@@ -2,8 +2,9 @@ import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useHotkey, useHotkeys, type UseHotkeyDefinition } from "@tanstack/react-hotkeys";
 import { useDebouncer } from "@tanstack/react-pacer";
 import { useNavigate } from "@tanstack/react-router";
+import type { TFunction } from "i18next";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { difficultyLabels, levelLabels } from "../../domain/difficulty.ts";
+import { Trans, useTranslation } from "react-i18next";
 import { isGiven } from "../../domain/game.ts";
 import { explain } from "../../domain/hints.ts";
 import { colorAt } from "../../domain/palette.ts";
@@ -46,29 +47,36 @@ export const PlayPage = ({ id }: { id: string }) => {
   return <GameView key={game.id} game={game} />;
 };
 
-export const modeTitle = (game: Pick<GameRecord, "mode" | "dailyDate">) =>
-  game.mode === "daily" ? "Daily puzzle" : game.mode === "quick" ? "Quick play" : "Custom puzzle";
+type PlayTranslator = TFunction<["play", "common"]>;
 
-const movesSummary = (game: GameRecord, session: Session) =>
-  `${session.moves.length} moves (minimum ${minimumMoves(game.puzzle)})`;
+export const modeTitle = (t: PlayTranslator, game: Pick<GameRecord, "mode">) =>
+  t(`mode.${game.mode}`);
 
-const shareText = (game: GameRecord, session: Session, elapsedMs: number) => {
+const movesSummary = (t: PlayTranslator, game: GameRecord, session: Session) =>
+  t("moves", { count: session.moves.length, minimum: minimumMoves(game.puzzle) });
+
+const shareText = (t: PlayTranslator, game: GameRecord, session: Session, elapsedMs: number) => {
   const { size } = game.puzzle;
   const label = game.difficulty
-    ? difficultyLabels[game.difficulty]
-    : `${size}×${size} ${levelLabels[game.puzzle.level]}`;
+    ? t(`common:difficulty.${game.difficulty}`)
+    : t("common:sizeLevel", { size, level: t(`common:level.${game.puzzle.level}`) });
+  const mode = modeTitle(t, game);
   return [
-    `Tupu · ${modeTitle(game)}${game.dailyDate ? ` ${game.dailyDate}` : ""} · ${label}`,
-    `⏱ ${formatDuration(elapsedMs)} · ${movesSummary(game, session)}`,
-    isPerfect(session) ? "✨ clean solve" : `💡${session.hints} 🔎${session.checks}`,
+    game.dailyDate
+      ? t("share.titleDated", { mode, date: game.dailyDate, label })
+      : t("share.title", { mode, label }),
+    `⏱ ${formatDuration(elapsedMs)} · ${movesSummary(t, game, session)}`,
+    isPerfect(session) ? t("share.clean") : `💡${session.hints} 🔎${session.checks}`,
     ...shareGrid(session.board),
-    game.mode === "custom" ? `seed ${game.puzzle.seed}` : "",
+    game.mode === "custom" ? t("share.seed", { seed: game.puzzle.seed }) : "",
   ]
     .filter(Boolean)
     .join("\n");
 };
 
 const GameView = ({ game }: { game: GameRecord }) => {
+  const { t } = useTranslation(["play", "common"]);
+  const { t: hintT } = useTranslation(["hints", "common"]);
   const settings = useSettings();
   const colorKeys = useColorKeyLabels(settings.keyboardLayout);
   const play = useSound();
@@ -354,7 +362,7 @@ const GameView = ({ game }: { game: GameRecord }) => {
   };
 
   const share = async () => {
-    const text = shareText(game, session, alreadySolved ? game.elapsedMs : elapsed());
+    const text = shareText(t, game, session, alreadySolved ? game.elapsedMs : elapsed());
     try {
       if (navigator.share) await navigator.share({ text });
       else await navigator.clipboard.writeText(text);
@@ -372,23 +380,29 @@ const GameView = ({ game }: { game: GameRecord }) => {
     game.scoreMs ??
     scoreOf({ elapsedMs: finalElapsed, hints: session.hints, checks: session.checks });
   const hintView = session.hint;
-  const explanation = hintView?.deduction ? explain(hintView.deduction) : null;
+  const explanation = hintView?.deduction ? explain(hintT, hintView.deduction) : null;
 
   return (
     <div className="mx-auto w-full max-w-6xl">
       <header className="mb-3 flex items-center gap-2 sm:mb-5 sm:gap-3">
-        <IconButton icon="back" label="Back home" onClick={() => void navigate({ to: "/" })} />
+        <IconButton
+          icon="back"
+          label={t("common:action.backHome")}
+          onClick={() => void navigate({ to: "/" })}
+        />
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-xl leading-tight font-extrabold sm:text-3xl">
-            {modeTitle(game)}
+            {modeTitle(t, game)}
           </h1>
           <div className="mt-1 flex flex-wrap gap-1.5">
-            {game.difficulty && <Chip tone="marker">{difficultyLabels[game.difficulty]}</Chip>}
+            {game.difficulty && (
+              <Chip tone="marker">{t(`common:difficulty.${game.difficulty}`)}</Chip>
+            )}
             <Chip>
               {game.puzzle.size}×{game.puzzle.size}
             </Chip>
             <span className="hidden sm:contents">
-              <Chip tone="lilac">{levelLabels[game.puzzle.level]}</Chip>
+              <Chip tone="lilac">{t(`common:level.${game.puzzle.level}`)}</Chip>
             </span>
             {game.dailyDate && (
               <span className="hidden sm:contents">
@@ -401,7 +415,7 @@ const GameView = ({ game }: { game: GameRecord }) => {
         {!session.solved && !alreadySolved && (
           <IconButton
             icon={paused ? "play" : "pause"}
-            label={paused ? "Resume (P)" : "Pause (P)"}
+            label={paused ? t("resume") : t("pause")}
             tone={paused ? "marker" : "paper"}
             onClick={() => setPaused((value) => !value)}
           />
@@ -433,8 +447,8 @@ const GameView = ({ game }: { game: GameRecord }) => {
                 onClick={() => setPaused(false)}
                 className="ruled absolute inset-0 z-20 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-[2.5px] border-ink bg-card"
               >
-                <span className="font-display text-4xl font-extrabold">Paused</span>
-                <span className="font-bold text-ink-soft">Tap to keep going</span>
+                <span className="font-display text-4xl font-extrabold">{t("paused.title")}</span>
+                <span className="font-bold text-ink-soft">{t("paused.body")}</span>
               </button>
             )}
             {(session.solved || alreadySolved) && !showResult && (
@@ -443,7 +457,7 @@ const GameView = ({ game }: { game: GameRecord }) => {
                 onClick={() => setShowResult(true)}
                 className="absolute -top-4 -right-2 z-20 animate-stamp cursor-pointer rounded-xl border-[3px] border-ink bg-marker px-4 py-1.5 font-display text-2xl font-extrabold shadow-hard"
               >
-                SOLVED
+                {t("stamp.solved")}
               </button>
             )}
           </div>
@@ -455,16 +469,16 @@ const GameView = ({ game }: { game: GameRecord }) => {
                 <div className="min-w-0 flex-1">
                   <p className="font-display text-lg font-extrabold">
                     {hintView.kind === "mistakes"
-                      ? "Something on the board is off"
+                      ? t("hint.mistakesTitle")
                       : hintView.kind === "stuck"
-                        ? "No clean deduction found"
+                        ? t("hint.stuckTitle")
                         : explanation?.title}
                   </p>
                   <p className="mt-1 leading-snug">
                     {hintView.kind === "mistakes"
-                      ? `${hintView.mistakes?.length ?? 0} value${hintView.mistakes?.length === 1 ? "" : "s"} don't match the solution. They are crossed out.`
+                      ? t("hint.mistakesBody", { count: hintView.mistakes?.length ?? 0 })
                       : hintView.kind === "stuck"
-                        ? "Try checking the board for mistakes."
+                        ? t("hint.stuckBody")
                         : explanation?.body}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -474,11 +488,11 @@ const GameView = ({ game }: { game: GameRecord }) => {
                         tone="ink"
                         onClick={() => act({ type: "apply-hint", at: now() })}
                       >
-                        {hintView.kind === "mistakes" ? "Clear them" : "Fill it in"}
+                        {hintView.kind === "mistakes" ? t("hint.clear") : t("hint.fill")}
                       </Button>
                     )}
                     <Button size="sm" onClick={() => act({ type: "dismiss-hint" })}>
-                      Got it
+                      {t("hint.dismiss")}
                     </Button>
                   </div>
                 </div>
@@ -493,8 +507,8 @@ const GameView = ({ game }: { game: GameRecord }) => {
               <Icon name={session.checkResult === "pass" ? "check" : "x"} className="text-2xl" />
               <p className="flex-1 font-bold">
                 {session.checkResult === "pass"
-                  ? "Clean so far. Everything placed matches the solution."
-                  : `${session.marked.length} value${session.marked.length === 1 ? "" : "s"} need another look.`}
+                  ? t("check.pass")
+                  : t("check.fail", { count: session.marked.length })}
               </p>
               {session.checkResult === "fail" && (
                 <Button
@@ -502,10 +516,14 @@ const GameView = ({ game }: { game: GameRecord }) => {
                   tone="ink"
                   onClick={() => act({ type: "erase-marked", at: now() })}
                 >
-                  Erase them
+                  {t("check.erase")}
                 </Button>
               )}
-              <IconButton icon="x" label="Dismiss" onClick={() => act({ type: "dismiss-hint" })} />
+              <IconButton
+                icon="x"
+                label={t("check.dismiss")}
+                onClick={() => act({ type: "dismiss-hint" })}
+              />
             </Card>
           )}
         </div>
@@ -556,28 +574,28 @@ const GameView = ({ game }: { game: GameRecord }) => {
             <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
               <IconButton
                 icon="undo"
-                label="Undo (Ctrl+Z)"
+                label={t("tool.undo")}
                 className="w-full"
                 disabled={session.undoStack.length === 0}
                 onClick={() => act({ type: "undo", at: now() })}
               />
               <IconButton
                 icon="redo"
-                label="Redo (Ctrl+Shift+Z)"
+                label={t("tool.redo")}
                 className="w-full"
                 disabled={session.redoStack.length === 0}
                 onClick={() => act({ type: "redo", at: now() })}
               />
               <IconButton
                 icon="eraser"
-                label="Erase tile (Backspace)"
+                label={t("tool.erase")}
                 className="w-full"
                 disabled={lockedNumber && lockedColor}
                 onClick={() => act({ type: "clear", at: now() })}
               />
               <IconButton
                 icon="scan"
-                label={lensOn ? "Close the highlighter (L)" : "Highlight a number or color (L)"}
+                label={lensOn ? t("tool.lensClose") : t("tool.lensOpen")}
                 tone={lensOn ? "ink" : "paper"}
                 aria-pressed={lensOn}
                 className="w-full"
@@ -585,21 +603,21 @@ const GameView = ({ game }: { game: GameRecord }) => {
               />
               <IconButton
                 icon="check"
-                label="Check for mistakes"
+                label={t("tool.check")}
                 tone="mint"
                 className="w-full"
                 onClick={() => act({ type: "check" })}
               />
               <IconButton
                 icon="bulb"
-                label="Hint (H)"
+                label={t("tool.hint")}
                 tone="marker"
                 className="w-full"
                 onClick={() => act({ type: "hint" })}
               />
               <IconButton
                 icon="refresh"
-                label="Restart"
+                label={t("tool.restart")}
                 className="w-full"
                 onClick={() => setConfirmRestart(true)}
               />
@@ -607,12 +625,16 @@ const GameView = ({ game }: { game: GameRecord }) => {
           )}
           {(session.solved || alreadySolved) && (
             <Card tone="mint" className="p-5">
-              <p className="font-display text-2xl font-extrabold">Board complete.</p>
+              <p className="font-display text-2xl font-extrabold">{t("done.title")}</p>
               <p className="mt-1">
-                Solved in {formatDuration(finalElapsed)} · score{" "}
-                <strong className="tabular-nums">{formatDuration(scoreMs)}</strong>
+                <Trans
+                  t={t}
+                  i18nKey="done.summary"
+                  values={{ time: formatDuration(finalElapsed), score: formatDuration(scoreMs) }}
+                  components={{ strong: <strong className="tabular-nums" /> }}
+                />
               </p>
-              <p className="text-sm text-ink-soft">{movesSummary(game, session)}</p>
+              <p className="text-sm text-ink-soft">{movesSummary(t, game, session)}</p>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <Button
                   tone="ink"
@@ -621,7 +643,7 @@ const GameView = ({ game }: { game: GameRecord }) => {
                   disabled={startNext.isPending}
                   onClick={playNext}
                 >
-                  {game.mode === "daily" ? "Back home" : "Next puzzle"}
+                  {game.mode === "daily" ? t("done.backHome") : t("done.next")}
                 </Button>
                 <Button
                   icon="film"
@@ -629,10 +651,10 @@ const GameView = ({ game }: { game: GameRecord }) => {
                     void navigate({ to: "/replay/$gameId", params: { gameId: game.id } })
                   }
                 >
-                  Replay
+                  {t("done.replay")}
                 </Button>
                 <Button icon="share" onClick={detach(share)}>
-                  {copied ? "Copied!" : "Share"}
+                  {copied ? t("share.copied") : t("share.action")}
                 </Button>
               </div>
             </Card>
@@ -643,40 +665,46 @@ const GameView = ({ game }: { game: GameRecord }) => {
             </Card>
           )}
           <p className="hidden text-sm text-ink-soft lg:block">
-            <Icon name="keyboard" className="mr-1 inline" /> Arrows move · 1–{game.puzzle.size}{" "}
-            numbers · {colorKeys.slice(0, game.puzzle.size).join(" ")} colors · ⌫ erase · L
-            highlight · H hint · P pause
+            <Icon name="keyboard" className="mr-1 inline" />{" "}
+            {t("shortcuts", {
+              size: game.puzzle.size,
+              colors: colorKeys.slice(0, game.puzzle.size).join(" "),
+            })}
           </p>
         </aside>
       </div>
 
       {showResult && settings.animations && <Confetti />}
-      <Modal open={showResult} onClose={() => setShowResult(false)} label="Puzzle solved">
+      <Modal open={showResult} onClose={() => setShowResult(false)} label={t("result.label")}>
         <Card className="ruled overflow-hidden p-5 sm:p-6">
           <span className="tape -top-2 left-1/2 -translate-x-1/2" />
           <p className="mt-2 inline-block animate-stamp rounded-lg border-[3px] border-danger px-3 py-1 font-display text-3xl font-extrabold text-danger">
-            {isPerfect(session) ? "CLEAN SOLVE" : "SOLVED"}
+            {isPerfect(session) ? t("stamp.clean") : t("stamp.solved")}
           </p>
           <p className="mt-4 font-display text-6xl font-extrabold tabular-nums">
             {formatDuration(finalElapsed)}
           </p>
           <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
             <Stat
-              label="Hints"
+              label={t("result.hints")}
               value={`${session.hints}`}
               detail={session.hints ? `+${formatDuration(session.hints * hintPenaltyMs)}` : "—"}
             />
             <Stat
-              label="Checks"
+              label={t("result.checks")}
               value={`${session.checks}`}
               detail={session.checks ? `+${formatDuration(session.checks * checkPenaltyMs)}` : "—"}
             />
-            <Stat label="Score" value={formatDuration(scoreMs)} detail="lower is better" />
+            <Stat
+              label={t("result.score")}
+              value={formatDuration(scoreMs)}
+              detail={t("result.lowerIsBetter")}
+            />
           </dl>
           <p className="mt-4 font-bold">
-            {movesSummary(game, session)}
+            {movesSummary(t, game, session)}
             {standing &&
-              ` · #${standing.rank} of ${standing.entries} on this board${standing.personalBest ? " · new personal best!" : ""}`}
+              ` · ${t("result.standing", { rank: standing.rank, entries: standing.entries })}${standing.personalBest ? ` · ${t("result.personalBest")}` : ""}`}
           </p>
           <div className="mt-6 grid grid-cols-3 gap-2">
             <Button
@@ -686,34 +714,36 @@ const GameView = ({ game }: { game: GameRecord }) => {
               disabled={startNext.isPending}
               onClick={playNext}
             >
-              {game.mode === "daily" ? "Back home" : "Next puzzle"}
+              {game.mode === "daily" ? t("done.backHome") : t("done.next")}
             </Button>
             <Button size="compact" icon="share" onClick={detach(share)}>
-              {copied ? "Copied!" : "Share"}
+              {copied ? t("share.copied") : t("share.action")}
             </Button>
             <Button
               size="compact"
               icon="film"
               onClick={() => void navigate({ to: "/replay/$gameId", params: { gameId: game.id } })}
             >
-              Replay
+              {t("done.replay")}
             </Button>
             <Button
               size="compact"
               icon="trophy"
               onClick={() => void navigate({ to: "/leaderboard" })}
             >
-              Board
+              {t("done.leaderboard")}
             </Button>
           </div>
         </Card>
       </Modal>
-      <Modal open={confirmRestart} onClose={() => setConfirmRestart(false)} label="Restart puzzle">
+      <Modal
+        open={confirmRestart}
+        onClose={() => setConfirmRestart(false)}
+        label={t("restart.label")}
+      >
         <Card className="p-6">
-          <p className="font-display text-2xl font-extrabold">Start this sheet over?</p>
-          <p className="mt-2">
-            Everything you placed is erased. The clock keeps running, and you can still undo it.
-          </p>
+          <p className="font-display text-2xl font-extrabold">{t("restart.title")}</p>
+          <p className="mt-2">{t("restart.body")}</p>
           <div className="mt-5 flex gap-2">
             <Button
               tone="danger"
@@ -723,9 +753,9 @@ const GameView = ({ game }: { game: GameRecord }) => {
                 setConfirmRestart(false);
               }}
             >
-              Restart
+              {t("restart.confirm")}
             </Button>
-            <Button onClick={() => setConfirmRestart(false)}>Keep going</Button>
+            <Button onClick={() => setConfirmRestart(false)}>{t("restart.keep")}</Button>
           </div>
         </Card>
       </Modal>
@@ -757,37 +787,48 @@ const LensPanel = ({
   size: number;
   onClose: () => void;
 }) => {
-  const name = [
-    focus.color === null ? null : colorAt(focus.color).name,
-    focus.number === null ? null : `${focus.color === null ? "Number " : ""}${focus.number + 1}`,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const list = (prefix: string, values: ReadonlySet<number>) =>
-    [...values].map((value) => `${prefix}${value + 1}`).join(", ");
+  const { t } = useTranslation(["play", "common"]);
+  const name =
+    focus.color !== null && focus.number !== null
+      ? t("common:pair", {
+          color: t(`common:colorInline.${colorAt(focus.color).id}`),
+          number: focus.number + 1,
+        })
+      : focus.color !== null
+        ? t(`common:color.${colorAt(focus.color).id}`)
+        : focus.number !== null
+          ? t("lens.number", { number: focus.number + 1 })
+          : "";
+  const list = (key: "board.rowShort" | "board.columnShort", values: ReadonlySet<number>) =>
+    [...values].map((value) => t(key, { index: value + 1 })).join(", ");
   const status =
     focus.number === null && focus.color === null
-      ? "Pick a number, a color, or both."
+      ? t("lens.pick")
       : focus.number !== null && focus.color !== null
         ? placed.placed > 0
-          ? `${name} is already on the board.`
-          : `${name} is not placed yet. Dashed tiles can still take it.`
+          ? t("lens.onBoard", { name })
+          : t("lens.notPlaced", { name })
         : placed.missingRows.size === 0
-          ? `${name}: ${placed.placed}/${size} placed, complete.`
-          : `${name}: ${placed.placed}/${size} placed. Missing in ${list("L", placed.missingRows)} · ${list("C", placed.missingColumns)}.`;
+          ? t("lens.complete", { name, placed: placed.placed, size })
+          : t("lens.missing", {
+              name,
+              placed: placed.placed,
+              size,
+              rows: list("board.rowShort", placed.missingRows),
+              columns: list("board.columnShort", placed.missingColumns),
+            });
   return (
     <div className="mb-3 flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2 rounded-xl bg-ink px-3 py-2 text-sm font-bold text-paper">
         <span className="flex items-center gap-2">
-          <Icon name="scan" className="shrink-0 text-lg" /> Highlighter: the keypad finds instead of
-          placing
+          <Icon name="scan" className="shrink-0 text-lg" /> {t("lens.banner")}
         </span>
         <button
           type="button"
           onClick={onClose}
           className="shrink-0 cursor-pointer rounded-lg border-2 border-paper px-2 py-0.5 text-xs font-extrabold"
         >
-          Close
+          {t("common:action.close")}
         </button>
       </div>
       <p className="rounded-lg bg-ink/6 px-3 py-2 text-sm font-bold" role="status">
@@ -798,23 +839,27 @@ const LensPanel = ({
 };
 
 const SelectedSummary = ({ session }: { session: Session }) => {
+  const { t } = useTranslation(["play", "common"]);
   const { size } = session.puzzle;
   const { selected } = session;
   if (selected === null)
-    return (
-      <p className="mb-3 text-sm font-bold text-ink-soft">
-        No tile selected. Tap one to fill it in.
-      </p>
-    );
+    return <p className="mb-3 text-sm font-bold text-ink-soft">{t("selected.none")}</p>;
   const number = session.board.numbers[selected];
   const color = session.board.colors[selected];
   return (
     <p className="mb-3 hidden text-sm font-bold text-ink-soft sm:block">
-      Row {Math.floor(selected / size) + 1}, column {(selected % size) + 1}
-      {" · "}
-      {number === null || number === undefined ? "no number" : `number ${number + 1}`}
-      {", "}
-      {color === null || color === undefined ? "no color" : colorAt(color).name.toLowerCase()}
+      {t("selected.summary", {
+        row: Math.floor(selected / size) + 1,
+        column: (selected % size) + 1,
+        number:
+          number === null || number === undefined
+            ? t("tile.noNumber")
+            : t("selected.number", { value: number + 1 }),
+        color:
+          color === null || color === undefined
+            ? t("tile.noColor")
+            : t(`common:colorInline.${colorAt(color).id}`),
+      })}
     </p>
   );
 };
@@ -828,11 +873,12 @@ const Timer = ({
   running: boolean;
   frozenMs: number | null;
 }) => {
+  const { t } = useTranslation("play");
   useTicker({ running, everyMs: 250 });
   return (
     <div
       className={`rounded-xl border-[2.5px] border-ink px-3 py-1.5 font-display text-2xl font-extrabold tabular-nums shadow-hard-sm ${running ? "bg-card" : "bg-paper-deep"}`}
-      aria-label="Time elapsed"
+      aria-label={t("timer")}
     >
       {formatDuration(frozenMs ?? read())}
     </div>

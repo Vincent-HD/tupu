@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { colorAt } from "../../domain/palette.ts";
 import type { Board as BoardState } from "../../domain/game.ts";
 import type { Puzzle } from "../../domain/puzzle.ts";
@@ -22,6 +23,7 @@ export const Board = ({
   onSelect?: (cell: number) => void;
   gutters?: { readonly rows: ReadonlySet<number>; readonly columns: ReadonlySet<number> } | null;
 }) => {
+  const { t } = useTranslation(["play", "common"]);
   const { size } = puzzle;
   const empty: ReadonlySet<TileMark> = new Set();
   const gutterClass = (missing: boolean) =>
@@ -38,7 +40,7 @@ export const Board = ({
         ["--size" as string]: size,
       }}
       role="grid"
-      aria-label={`${size} by ${size} board`}
+      aria-label={t("board.label", { size })}
     >
       {gutters && <span aria-hidden="true" />}
       {gutters &&
@@ -47,10 +49,12 @@ export const Board = ({
             key={`column-${column}`}
             className={`${gutterClass(gutters.columns.has(column))} h-4`}
             aria-label={
-              gutters.columns.has(column) ? `Column ${column + 1} still misses it` : undefined
+              gutters.columns.has(column)
+                ? t("board.columnMissing", { index: column + 1 })
+                : undefined
             }
           >
-            C{column + 1}
+            {t("board.columnShort", { index: column + 1 })}
           </span>
         ))}
       {Array.from({ length: size * size }, (_, cell) => {
@@ -58,15 +62,22 @@ export const Board = ({
         const color = board.colors[cell] ?? null;
         const row = Math.floor(cell / size) + 1;
         const column = (cell % size) + 1;
-        const label = `Row ${row}, column ${column}: ${number === null ? "no number" : number + 1}, ${color === null ? "no color" : colorAt(color).name}`;
+        const label = t("tile.label", {
+          row,
+          column,
+          number: number === null ? t("tile.noNumber") : number + 1,
+          color: color === null ? t("tile.noColor") : t(`common:colorInline.${colorAt(color).id}`),
+        });
         const rowGutter =
           gutters && cell % size === 0 ? (
             <span
               key={`row-${row}`}
               className={gutterClass(gutters.rows.has(row - 1))}
-              aria-label={gutters.rows.has(row - 1) ? `Row ${row} still misses it` : undefined}
+              aria-label={
+                gutters.rows.has(row - 1) ? t("board.rowMissing", { index: row }) : undefined
+              }
             >
-              L{row}
+              {t("board.rowShort", { index: row })}
             </span>
           ) : null;
         return [

@@ -4,6 +4,7 @@ import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
+import "./i18n/i18n.ts";
 import { registerPwa } from "./pwa/pwa.ts";
 import { routeTree } from "./routeTree.gen.ts";
 import "./styles.css";

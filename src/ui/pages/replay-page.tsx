@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { startingProgress, withValue, type Board as BoardState } from "../../domain/game.ts";
 import { minimumMoves } from "../../domain/puzzle.ts";
 import { formatDuration } from "../../domain/score.ts";
@@ -14,6 +15,7 @@ import { useSound } from "../hooks/use-sound.ts";
 import { modeTitle } from "./play-page.tsx";
 
 export const ReplayPage = ({ id }: { id: string }) => {
+  const { t } = useTranslation("replay");
   const game = useSuspenseQuery(gameQuery(id)).data;
   const navigate = useNavigate();
   return (
@@ -21,10 +23,10 @@ export const ReplayPage = ({ id }: { id: string }) => {
       <div className="mb-6 flex items-center gap-3">
         <IconButton
           icon="back"
-          label="Back to the puzzle"
+          label={t("back")}
           onClick={() => void navigate({ to: "/play/$gameId", params: { gameId: id } })}
         />
-        <SectionTitle kicker="Rewind">Replay</SectionTitle>
+        <SectionTitle kicker={t("kicker")}>{t("title")}</SectionTitle>
       </div>
       <Replay game={game} />
     </div>
@@ -34,6 +36,8 @@ export const ReplayPage = ({ id }: { id: string }) => {
 const moveIntervalMs = 800;
 
 const Replay = ({ game }: { game: GameRecord }) => {
+  const { t } = useTranslation("replay");
+  const { t: playT } = useTranslation(["play", "common"]);
   const settings = useSettings();
   const play = useSound();
   const [position, setPosition] = useState(0);
@@ -83,10 +87,13 @@ const Replay = ({ game }: { game: GameRecord }) => {
       </Card>
       <Card className="flex flex-col gap-4 p-5">
         <div>
-          <p className="font-display text-xl font-extrabold">{modeTitle(game)}</p>
+          <p className="font-display text-xl font-extrabold">{modeTitle(playT, game)}</p>
           <p className="text-sm text-ink-soft">
-            {moves.length} moves (minimum {minimumMoves(game.puzzle)}) · solved in{" "}
-            {formatDuration(game.elapsedMs)}
+            {t("summary", {
+              count: moves.length,
+              minimum: minimumMoves(game.puzzle),
+              time: formatDuration(game.elapsedMs),
+            })}
           </p>
         </div>
         <p className="font-display text-4xl font-extrabold tabular-nums">
@@ -97,7 +104,7 @@ const Replay = ({ game }: { game: GameRecord }) => {
           min={0}
           max={moves.length}
           value={position}
-          aria-label="Replay position"
+          aria-label={t("position")}
           onChange={(event) => {
             setPlaying(false);
             setPosition(Number(event.target.value));
@@ -107,20 +114,20 @@ const Replay = ({ game }: { game: GameRecord }) => {
         <div className="flex items-center gap-2">
           <IconButton
             icon={playing && position < moves.length ? "pause" : "play"}
-            label={playing ? "Pause" : "Play"}
+            label={playing ? t("pause") : t("play")}
             tone="marker"
             onClick={() => {
               if (position >= moves.length) setPosition(0);
               setPlaying(!(playing && position < moves.length));
             }}
           />
-          <IconButton icon="refresh" label="From the start" onClick={() => setPosition(0)} />
+          <IconButton icon="refresh" label={t("restart")} onClick={() => setPosition(0)} />
           <span className="ml-auto text-sm font-bold tabular-nums">
             {position}/{moves.length}
           </span>
         </div>
         <Segmented
-          label="Speed"
+          label={t("speed")}
           value={speed}
           onChange={setSpeed}
           options={[1, 2, 4, 8, 16].map((value) => ({ value, label: `${value}×` }))}

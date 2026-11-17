@@ -4,12 +4,12 @@ import { difficulties } from "../domain/difficulty.ts";
 
 export const Email = Schema.String.check(
   Schema.isMaxLength(254),
-  Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, { message: "Enter a valid email address." }),
+  Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, { message: "validation.email" }),
 );
 
 export const DisplayName = Schema.String.check(
-  Schema.isMinLength(1, { message: "Pick a name." }),
-  Schema.isMaxLength(24, { message: "24 characters at most." }),
+  Schema.isMinLength(1, { message: "validation.nameRequired" }),
+  Schema.isMaxLength(24, { message: "validation.nameTooLong" }),
 );
 
 export const Account = Schema.Struct({

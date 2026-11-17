@@ -3,34 +3,40 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Predicate, Schema } from "effect";
 import { useState, type ReactNode } from "react";
+import { Trans, useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { DisplayName, Email } from "../../api/rpc.ts";
 import { Icon } from "../components/icons.tsx";
-import { Button, Card } from "../components/ui.tsx";
+import { Button, Card, FieldError } from "../components/ui.tsx";
 import { accountQuery, actions } from "../queries.ts";
 
-const authMessages: Readonly<Record<string, string>> = {
-  INVALID_OTP: "That code is not right. Check the email and try again.",
-  OTP_EXPIRED: "That code expired. Send a new one.",
-  TOO_MANY_ATTEMPTS: "Too many tries with that code. Send a new one.",
-  AUTH_CANCELLED: "No passkey was used. Try again, or sign in with an email code.",
-  ERROR_CEREMONY_ABORTED: "The passkey prompt was closed. Try again when you are ready.",
-  AUTHENTICATION_FAILED: "That passkey is not linked to a Tupu account. Use an email code.",
-  PASSKEY_NOT_FOUND: "That passkey is not linked to a Tupu account. Use an email code.",
-  ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED: "This device already has a passkey for Tupu.",
-};
+const knownFailures = [
+  "INVALID_OTP",
+  "OTP_EXPIRED",
+  "TOO_MANY_ATTEMPTS",
+  "AUTH_CANCELLED",
+  "ERROR_CEREMONY_ABORTED",
+  "AUTHENTICATION_FAILED",
+  "PASSKEY_NOT_FOUND",
+  "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED",
+  "NETWORK",
+] as const;
 
-const failureMessage = (error: unknown) => {
+const isKnownFailure = (code: string): code is (typeof knownFailures)[number] =>
+  knownFailures.some((known) => known === code);
+
+// Server messages are English, so only failures with a known code are shown in
+// the player's language; anything else gets a generic message.
+const failureMessage = (t: TFunction<"login">, error: unknown) => {
   if (Predicate.isTagged(error, "AuthFailed") && Predicate.hasProperty(error, "code")) {
-    const known = authMessages[String(error.code)];
-    if (known) return known;
+    const code = String(error.code);
+    if (isKnownFailure(code)) return t(`failure.${code}`);
     const message = Predicate.hasProperty(error, "message") ? String(error.message) : "";
     // Browser passkey errors arrive with their own codes but this one message.
-    if (message === "Auth cancelled") return authMessages["AUTH_CANCELLED"];
-    if (message !== "") return message;
+    if (message === "Auth cancelled") return t("failure.AUTH_CANCELLED");
   }
-  if (Predicate.isTagged(error, "RpcClientError"))
-    return "Tupu can't reach its server. Signing in needs a connection; playing doesn't.";
-  return "Something went wrong. Try again.";
+  if (Predicate.isTagged(error, "RpcClientError")) return t("failure.offline");
+  return t("failure.unknown");
 };
 
 const inputClass =
@@ -38,12 +44,14 @@ const inputClass =
 
 const nameFromEmail = (email: string) => (email.split("@")[0] ?? "").slice(0, 24);
 
-const Failure = (props: { readonly error: unknown }) =>
-  props.error ? (
+const Failure = (props: { readonly error: unknown }) => {
+  const { t } = useTranslation("login");
+  return props.error ? (
     <p role="alert" className="mt-4 flex items-start gap-2 font-bold text-danger">
-      <Icon name="x" className="mt-1 shrink-0" /> {failureMessage(props.error)}
+      <Icon name="x" className="mt-1 shrink-0" /> {failureMessage(t, props.error)}
     </p>
   ) : null;
+};
 
 const Heading = (props: {
   readonly eyebrow: string;
@@ -110,28 +118,29 @@ export const LoginPage = () => {
   );
 };
 
-const Shell = (props: { readonly children: ReactNode; readonly guest?: boolean }) => (
-  <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6 pt-6">
-    <Card className="ruled w-full p-6" tilt="left">
-      <span className="tape -top-3 left-10" />
-      {props.children}
-    </Card>
-    {props.guest && (
-      <Link to="/" className="font-bold underline">
-        Play without an account
-      </Link>
-    )}
-    <p className="px-4 text-center text-sm text-ink-soft">
-      No password. Sign in with a code sent to your email, or with a passkey: your fingerprint, face
-      or screen lock.
-    </p>
-  </div>
-);
+const Shell = (props: { readonly children: ReactNode; readonly guest?: boolean }) => {
+  const { t } = useTranslation("login");
+  return (
+    <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6 pt-6">
+      <Card className="ruled w-full p-6" tilt="left">
+        <span className="tape -top-3 left-10" />
+        {props.children}
+      </Card>
+      {props.guest && (
+        <Link to="/" className="font-bold underline">
+          {t("guest")}
+        </Link>
+      )}
+      <p className="px-4 text-center text-sm text-ink-soft">{t("noPassword")}</p>
+    </div>
+  );
+};
 
 const EmailStep = (props: {
   readonly onSent: (email: string) => void;
   readonly onSignedIn: () => void;
 }) => {
+  const { t } = useTranslation("login");
   const send = useMutation({
     mutationFn: actions.sendCode,
     onSuccess: (_, email) => props.onSent(email),
@@ -157,9 +166,8 @@ const EmailStep = (props: {
           void form.handleSubmit();
         }}
       >
-        <Heading eyebrow="Welcome" title="Sign in">
-          Sync your games across devices and join the leaderboards. Games already played on this
-          device move into your account.
+        <Heading eyebrow={t("email.eyebrow")} title={t("email.title")}>
+          {t("email.body")}
         </Heading>
         <form.Field name="email">
           {(field) => (
@@ -169,17 +177,13 @@ const EmailStep = (props: {
                 value={field.state.value}
                 autoFocus
                 autoComplete="email"
-                placeholder="you@example.com"
+                placeholder={t("email.placeholder")}
                 onBlur={field.handleBlur}
                 onChange={(event) => field.handleChange(event.target.value)}
-                aria-label="Email"
+                aria-label={t("email.label")}
                 className={inputClass}
               />
-              {field.state.meta.errors[0] && (
-                <p className="mt-1 text-sm font-bold text-danger">
-                  {field.state.meta.errors[0].message}
-                </p>
-              )}
+              <FieldError message={field.state.meta.errors[0]?.message} />
             </div>
           )}
         </form.Field>
@@ -191,11 +195,12 @@ const EmailStep = (props: {
           className="mt-5 w-full"
           disabled={busy}
         >
-          {send.isPending ? "Sending…" : "Email me a code"}
+          {send.isPending ? t("email.sending") : t("email.send")}
         </Button>
       </form>
       <div className="my-4 flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-ink-soft uppercase">
-        <span className="h-0.5 flex-1 bg-ink/20" /> or <span className="h-0.5 flex-1 bg-ink/20" />
+        <span className="h-0.5 flex-1 bg-ink/20" /> {t("email.or")}{" "}
+        <span className="h-0.5 flex-1 bg-ink/20" />
       </div>
       <Button
         tone="paper"
@@ -208,7 +213,7 @@ const EmailStep = (props: {
           passkey.mutate();
         }}
       >
-        {passkey.isPending ? "Waiting for your passkey…" : "Sign in with a passkey"}
+        {passkey.isPending ? t("email.waitingPasskey") : t("email.passkey")}
       </Button>
       <Failure error={send.error ?? passkey.error} />
     </>
@@ -220,6 +225,7 @@ const CodeStep = (props: {
   readonly onSignedIn: (account: { readonly name: string }) => void;
   readonly onBack: () => void;
 }) => {
+  const { t } = useTranslation("login");
   const verify = useMutation({ mutationFn: actions.verifyCode, onSuccess: props.onSignedIn });
   const resend = useMutation({ mutationFn: actions.sendCode });
   const form = useForm({
@@ -233,9 +239,13 @@ const CodeStep = (props: {
         void form.handleSubmit();
       }}
     >
-      <Heading eyebrow="Check your email" title="Enter your code">
-        We sent a 6-digit code to <span className="font-bold text-ink">{props.email}</span>. It
-        works for 10 minutes.
+      <Heading eyebrow={t("code.eyebrow")} title={t("code.title")}>
+        <Trans
+          t={t}
+          i18nKey="code.body"
+          values={{ email: props.email }}
+          components={{ b: <span className="font-bold text-ink" /> }}
+        />
       </Heading>
       <form.Field name="code">
         {(field) => (
@@ -249,7 +259,7 @@ const CodeStep = (props: {
             placeholder="123456"
             onBlur={field.handleBlur}
             onChange={(event) => field.handleChange(event.target.value.replace(/\D/g, ""))}
-            aria-label="Code"
+            aria-label={t("code.label")}
             className={`${inputClass} mt-4 text-center text-2xl tracking-[0.5em]`}
           />
         )}
@@ -264,7 +274,7 @@ const CodeStep = (props: {
             className="mt-5 w-full"
             disabled={!complete || verify.isPending}
           >
-            {verify.isPending ? "Checking…" : "Sign in"}
+            {verify.isPending ? t("code.checking") : t("code.submit")}
           </Button>
         )}
       </form.Subscribe>
@@ -274,15 +284,20 @@ const CodeStep = (props: {
           resend.mutate(props.email);
         }}
       >
-        {resend.isPending ? "Sending…" : resend.isSuccess ? "New code sent" : "Send a new code"}
+        {resend.isPending
+          ? t("code.sending")
+          : resend.isSuccess
+            ? t("code.sent")
+            : t("code.resend")}
       </TextLink>
-      <TextLink onClick={props.onBack}>Use another email</TextLink>
+      <TextLink onClick={props.onBack}>{t("code.otherEmail")}</TextLink>
       <Failure error={verify.error ?? resend.error} />
     </form>
   );
 };
 
 const NameStep = (props: { readonly email: string; readonly onDone: () => void }) => {
+  const { t } = useTranslation("login");
   const rename = useMutation({ mutationFn: actions.rename, onSuccess: props.onDone });
   const form = useForm({
     defaultValues: { name: nameFromEmail(props.email) },
@@ -296,8 +311,8 @@ const NameStep = (props: { readonly email: string; readonly onDone: () => void }
         void form.handleSubmit();
       }}
     >
-      <Heading eyebrow="New here" title="Pick a name">
-        It shows on the leaderboard. You can change it later in Settings.
+      <Heading eyebrow={t("name.eyebrow")} title={t("name.title")}>
+        {t("name.body")}
       </Heading>
       <form.Field name="name">
         {(field) => (
@@ -309,14 +324,10 @@ const NameStep = (props: { readonly email: string; readonly onDone: () => void }
               autoComplete="nickname"
               onBlur={field.handleBlur}
               onChange={(event) => field.handleChange(event.target.value)}
-              aria-label="Display name"
+              aria-label={t("name.label")}
               className={inputClass}
             />
-            {field.state.meta.errors[0] && (
-              <p className="mt-1 text-sm font-bold text-danger">
-                {field.state.meta.errors[0].message}
-              </p>
-            )}
+            <FieldError message={field.state.meta.errors[0]?.message} />
           </div>
         )}
       </form.Field>
@@ -328,7 +339,7 @@ const NameStep = (props: { readonly email: string; readonly onDone: () => void }
         className="mt-5 w-full"
         disabled={rename.isPending}
       >
-        {rename.isPending ? "Saving…" : "Continue"}
+        {rename.isPending ? t("name.saving") : t("name.submit")}
       </Button>
       <Failure error={rename.error} />
     </form>
@@ -336,12 +347,12 @@ const NameStep = (props: { readonly email: string; readonly onDone: () => void }
 };
 
 const PasskeyStep = (props: { readonly onDone: () => void }) => {
+  const { t } = useTranslation("login");
   const add = useMutation({ mutationFn: actions.addPasskey, onSuccess: props.onDone });
   return (
     <>
-      <Heading eyebrow="One more thing" title="Save a passkey?">
-        Next time, sign in with your fingerprint, face or screen lock instead of waiting for an
-        email.
+      <Heading eyebrow={t("passkey.eyebrow")} title={t("passkey.title")}>
+        {t("passkey.body")}
       </Heading>
       <Button
         tone="ink"
@@ -351,9 +362,9 @@ const PasskeyStep = (props: { readonly onDone: () => void }) => {
         disabled={add.isPending}
         onClick={() => add.mutate()}
       >
-        {add.isPending ? "Waiting for your passkey…" : "Save a passkey"}
+        {add.isPending ? t("passkey.waiting") : t("passkey.save")}
       </Button>
-      <TextLink onClick={props.onDone}>Not now</TextLink>
+      <TextLink onClick={props.onDone}>{t("passkey.later")}</TextLink>
       <Failure error={add.error} />
     </>
   );

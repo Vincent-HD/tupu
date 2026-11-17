@@ -21,7 +21,9 @@ describe("every hint is forced by the visible board", () => {
         const colors: Array<number | null> = [];
         for (let cell = 0; cell < base.numbers.length; cell++) {
           const reveal = (yield* Random.next) < 0.2;
-          numbers.push(base.numbers[cell] ?? (reveal ? (puzzle.solutionNumbers[cell] ?? null) : null));
+          numbers.push(
+            base.numbers[cell] ?? (reveal ? (puzzle.solutionNumbers[cell] ?? null) : null),
+          );
           colors.push(base.colors[cell] ?? (reveal ? (puzzle.solutionColors[cell] ?? null) : null));
         }
         for (;;) {

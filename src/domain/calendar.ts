@@ -44,16 +44,16 @@ export const monthDays = (year: number, month: number) => {
   return days;
 };
 
-export const formatLongDate = (isoDate: string) =>
-  DateTime.toDateUtc(utcNoon(isoDate)).toLocaleDateString(undefined, {
+export const formatLongDate = (isoDate: string, locale: string | undefined) =>
+  DateTime.toDateUtc(utcNoon(isoDate)).toLocaleDateString(locale, {
     weekday: "long",
     month: "long",
     day: "numeric",
     timeZone: "UTC",
   });
 
-export const formatShortDate = (isoDate: string) =>
-  DateTime.toDateUtc(utcNoon(isoDate)).toLocaleDateString(undefined, {
+export const formatShortDate = (isoDate: string, locale: string | undefined) =>
+  DateTime.toDateUtc(utcNoon(isoDate)).toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",

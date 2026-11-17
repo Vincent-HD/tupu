@@ -1,0 +1,61 @@
+export default {
+  appName: "Tupu",
+  difficulty: {
+    easy: "Easy",
+    medium: "Medium",
+    tricky: "Tricky",
+    hard: "Hard",
+    expert: "Expert",
+  },
+  level: {
+    "1": "Line logic",
+    "2": "Pair logic",
+    "3": "Pair hunting",
+    "4": "Deep logic",
+  },
+  levelDescription: {
+    "1": "Each layer on its own, like a mini sudoku.",
+    "2": "Combine numbers and colors through used pairs.",
+    "3": "Find the one tile a missing pair can still reach.",
+    "4": "Chains of eliminations across the whole board.",
+  },
+  density: {
+    generous: "Generous",
+    balanced: "Balanced",
+    sparse: "Bare minimum",
+  },
+  // Capitalized color names, for labels and pairs such as "Red 3".
+  color: {
+    red: "Red",
+    yellow: "Yellow",
+    blue: "Blue",
+    green: "Green",
+    purple: "Purple",
+    orange: "Orange",
+    pink: "Pink",
+    teal: "Teal",
+    brown: "Brown",
+  },
+  // The same names inside a sentence.
+  colorInline: {
+    red: "red",
+    yellow: "yellow",
+    blue: "blue",
+    green: "green",
+    purple: "purple",
+    orange: "orange",
+    pink: "pink",
+    teal: "teal",
+    brown: "brown",
+  },
+  sizeLevel: "{{size}}×{{size}} {{level}}",
+  pair: "{{color}} {{number}}",
+  action: {
+    back: "Back",
+    backHome: "Back home",
+    close: "Close",
+    cancel: "Cancel",
+    retry: "Try again",
+    loading: "Loading",
+  },
+} as const;

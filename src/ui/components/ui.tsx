@@ -1,6 +1,7 @@
 import { HotkeysProvider, useHotkey } from "@tanstack/react-hotkeys";
 import { Link, type ErrorComponentProps } from "@tanstack/react-router";
 import { useId, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon, type IconName } from "./icons.tsx";
 
 export const toneClasses = {
@@ -204,42 +205,71 @@ export const Modal = ({
   );
 };
 
-export const Spinner = ({ label = "Loading" }: { label?: string | undefined }) => (
-  <div
-    className="flex items-center justify-center gap-3 py-16 font-display text-xl font-bold"
-    role="status"
-  >
-    <span className="inline-block size-6 animate-spin rounded-md border-[3px] border-ink border-t-marker" />
-    {label}…
-  </div>
-);
-
-export const RouteError = ({ error, reset }: ErrorComponentProps) => (
-  <Card tone="rose" className="mx-auto max-w-2xl p-5">
-    <p className="font-display text-xl font-extrabold">Something tore.</p>
-    <pre className="mt-2 overflow-auto text-xs whitespace-pre-wrap">
-      {error instanceof Error ? error.message : String(error)}
-    </pre>
-    <div className="mt-4 flex gap-2">
-      <Button size="sm" onClick={reset}>
-        Try again
-      </Button>
-      <Link to="/" className="font-bold underline">
-        Back home
-      </Link>
+export const Spinner = ({ label }: { label?: string | undefined }) => {
+  const { t } = useTranslation("ui");
+  return (
+    <div
+      className="flex items-center justify-center gap-3 py-16 font-display text-xl font-bold"
+      role="status"
+    >
+      <span className="inline-block size-6 animate-spin rounded-md border-[3px] border-ink border-t-marker" />
+      {label ?? t("loading")}…
     </div>
-  </Card>
-);
+  );
+};
 
-export const NotFoundPage = () => (
-  <Card className="ruled mx-auto max-w-xl p-8 text-center">
-    <p className="font-display text-5xl font-extrabold">404</p>
-    <p className="mt-2 text-lg">This sheet is not in the notebook.</p>
-    <Link to="/" className="mt-5 inline-block font-bold underline">
-      Back home
-    </Link>
-  </Card>
-);
+export const RouteError = ({ error, reset }: ErrorComponentProps) => {
+  const { t } = useTranslation("ui");
+  return (
+    <Card tone="rose" className="mx-auto max-w-2xl p-5">
+      <p className="font-display text-xl font-extrabold">{t("error.title")}</p>
+      <pre className="mt-2 overflow-auto text-xs whitespace-pre-wrap">
+        {error instanceof Error ? error.message : String(error)}
+      </pre>
+      <div className="mt-4 flex gap-2">
+        <Button size="sm" onClick={reset}>
+          {t("error.retry")}
+        </Button>
+        <Link to="/" className="font-bold underline">
+          {t("error.backHome")}
+        </Link>
+      </div>
+    </Card>
+  );
+};
+
+export const NotFoundPage = () => {
+  const { t } = useTranslation("ui");
+  return (
+    <Card className="ruled mx-auto max-w-xl p-8 text-center">
+      <p className="font-display text-5xl font-extrabold">404</p>
+      <p className="mt-2 text-lg">{t("notFound")}</p>
+      <Link to="/" className="mt-5 inline-block font-bold underline">
+        {t("error.backHome")}
+      </Link>
+    </Card>
+  );
+};
+
+const validationKeys = [
+  "validation.email",
+  "validation.nameRequired",
+  "validation.nameTooLong",
+] as const;
+
+const isValidationKey = (message: string): message is (typeof validationKeys)[number] =>
+  validationKeys.some((key) => key === message);
+
+// Shared schemas carry translation keys as their messages; anything else is shown as is.
+export const FieldError = ({ message }: { message: string | undefined }) => {
+  const { t } = useTranslation("ui");
+  if (!message) return null;
+  return (
+    <p className="mt-1 text-sm font-bold text-danger">
+      {isValidationKey(message) ? t(message) : message}
+    </p>
+  );
+};
 
 export const SectionTitle = ({ children, kicker }: { children: ReactNode; kicker?: string }) => (
   <div className="mb-4">

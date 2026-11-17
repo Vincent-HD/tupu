@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { withValue, type Board as BoardState } from "../../domain/game.ts";
 import { explain } from "../../domain/hints.ts";
 import { colorAt } from "../../domain/palette.ts";
@@ -18,8 +19,7 @@ import { useSound } from "../hooks/use-sound.ts";
 
 const intro = [
   {
-    title: "Two layers on every tile",
-    text: "Each tile gets a number and a color. You can fill them in any order, one layer at a time.",
+    key: "layers",
     tiles: [
       { number: 0, color: 0 },
       { number: 1, color: null },
@@ -28,8 +28,7 @@ const intro = [
     ],
   },
   {
-    title: "Lines never repeat",
-    text: "In every row and column, each number appears once and each color appears once.",
+    key: "lines",
     tiles: [
       { number: 0, color: 2 },
       { number: 1, color: 0 },
@@ -38,8 +37,7 @@ const intro = [
     ],
   },
   {
-    title: "Pairs never repeat",
-    text: "Across the whole board, a given number and color combination shows up exactly once. Keep that one in mind: it cracks the hard spots.",
+    key: "pairs",
     tiles: [
       { number: 2, color: 1 },
       { number: 0, color: 3 },
@@ -47,16 +45,17 @@ const intro = [
       { number: 2, color: 1, marks: ["conflict" as const] },
     ],
   },
-];
+] as const;
 
 export const TutorialPage = () => {
+  const { t } = useTranslation("tutorial");
   const puzzle = useSuspenseQuery(tutorialQuery).data;
   const navigate = useNavigate();
   return (
     <div className="mx-auto w-full max-w-5xl">
       <div className="mb-6 flex items-center gap-3">
-        <IconButton icon="back" label="Leave tutorial" onClick={() => void navigate({ to: "/" })} />
-        <SectionTitle kicker="Learn by doing">Guided tutorial</SectionTitle>
+        <IconButton icon="back" label={t("leave")} onClick={() => void navigate({ to: "/" })} />
+        <SectionTitle kicker={t("kicker")}>{t("title")}</SectionTitle>
       </div>
       <Tutorial puzzle={puzzle} />
     </div>
@@ -64,6 +63,8 @@ export const TutorialPage = () => {
 };
 
 const Tutorial = ({ puzzle }: { puzzle: Puzzle }) => {
+  const { t } = useTranslation(["tutorial", "common"]);
+  const { t: hintText } = useTranslation(["hints", "common"]);
   const settings = useSettings();
   const play = useSound();
   const navigate = useNavigate();
@@ -87,12 +88,14 @@ const Tutorial = ({ puzzle }: { puzzle: Puzzle }) => {
       >
         <div>
           <p className="text-sm font-bold tracking-widest text-ink-soft uppercase">
-            Rule {slide + 1} of {intro.length}
+            {t("ruleProgress", { current: slide + 1, total: intro.length })}
           </p>
-          <p className="mt-1 font-display text-3xl font-extrabold">{page.title}</p>
-          <p className="mt-3 text-lg">{page.text}</p>
+          <p className="mt-1 font-display text-3xl font-extrabold">
+            {t(`intro.${page.key}.title`)}
+          </p>
+          <p className="mt-3 text-lg">{t(`intro.${page.key}.text`)}</p>
           <div className="mt-6 flex gap-2">
-            {slide > 0 && <Button onClick={() => setSlide(slide - 1)}>Back</Button>}
+            {slide > 0 && <Button onClick={() => setSlide(slide - 1)}>{t("back")}</Button>}
             <Button
               tone="ink"
               onClick={() => {
@@ -100,7 +103,7 @@ const Tutorial = ({ puzzle }: { puzzle: Puzzle }) => {
                 setSlide(slide + 1);
               }}
             >
-              {slide === intro.length - 1 ? "Let's solve one" : "Next"}
+              {slide === intro.length - 1 ? t("start") : t("next")}
             </Button>
           </div>
         </div>
@@ -126,7 +129,7 @@ const Tutorial = ({ puzzle }: { puzzle: Puzzle }) => {
     marks.set(step.cell, new Set<TileMark>(["hint"]));
     for (const reason of step.reasons) marks.set(reason, new Set<TileMark>(["reason"]));
   }
-  const explanation = step ? explain(step) : null;
+  const explanation = step ? explain(hintText, step) : null;
 
   const answer = (layer: Layer, value: number) => {
     if (!step) return;
@@ -134,8 +137,10 @@ const Tutorial = ({ puzzle }: { puzzle: Puzzle }) => {
       play("error");
       setNudge(
         layer !== expectedLayer
-          ? `This step is about the ${expectedLayer}. Try the other row of keys.`
-          : `Not that one. ${layer === "number" ? `${value + 1}` : colorAt(value).name} already breaks a rule here.`,
+          ? t(`wrongLayer.${expectedLayer ?? layer}`)
+          : t("wrongValue", {
+              value: layer === "number" ? `${value + 1}` : t(`common:color.${colorAt(value).id}`),
+            }),
       );
       return;
     }
@@ -166,15 +171,17 @@ const Tutorial = ({ puzzle }: { puzzle: Puzzle }) => {
       <div className="flex flex-col gap-4">
         <Card tone={done ? "mint" : "marker"} className="p-5">
           <p className="text-xs font-bold tracking-widest uppercase">
-            {done ? "All done" : `Step ${stepIndex + 1} of ${steps.length}`}
+            {done
+              ? t("allDone")
+              : t("stepProgress", { current: stepIndex + 1, total: steps.length })}
           </p>
           <p className="mt-1 font-display text-2xl font-extrabold">
-            {done ? "You solved your first board!" : explanation?.title}
+            {done ? t("solved") : explanation?.title}
           </p>
           <p className="mt-2 leading-snug">
             {done
-              ? "Every deduction you made came from the three rules. Real puzzles hide the next step a little better."
-              : `${explanation?.body} Fill in the highlighted tile${expectedLayer ? ` with its ${expectedLayer}` : ""}.`}
+              ? t("solvedBody")
+              : `${explanation?.body ?? ""} ${expectedLayer ? t(`fill.${expectedLayer}`) : ""}`}
           </p>
           {nudge && (
             <p className="mt-3 rounded-lg border-2 border-ink bg-card p-2 text-sm font-bold">
@@ -184,10 +191,10 @@ const Tutorial = ({ puzzle }: { puzzle: Puzzle }) => {
           {done && (
             <div className="mt-4 flex flex-wrap gap-2">
               <Button tone="ink" icon="play" onClick={() => void navigate({ to: "/" })}>
-                Play for real
+                {t("playForReal")}
               </Button>
               <Button icon="book" onClick={() => void navigate({ to: "/rules" })}>
-                Read the rules
+                {t("readRules")}
               </Button>
             </div>
           )}
@@ -203,7 +210,7 @@ const Tutorial = ({ puzzle }: { puzzle: Puzzle }) => {
               shapes={settings.colorblindShapes}
               onNumber={(value) => answer("number", value)}
               onColor={(value) => answer("color", value)}
-              onClear={() => setNudge("Nothing to erase: every value you enter here is correct.")}
+              onClear={() => setNudge(t("nothingToErase"))}
             />
           </Card>
         )}
