@@ -226,6 +226,9 @@ importers:
       i18next-browser-languagedetector:
         specifier: 8.3.0
         version: 8.3.0
+      i18next-resources-to-backend:
+        specifier: 1.2.4
+        version: 1.2.4
       kysely:
         specifier: 0.29.8
         version: 0.29.8
@@ -2679,6 +2682,9 @@ packages:
   i18next-resources-for-ts@2.1.2:
     resolution: {integrity: sha512-1SwWSlbgpMx/AyWYJvPrg2ns1CzXsaM0olmqfDSm2fIzwbChdkxeaiAXw0xhdNPuo/v8nuwxVTLfpf8NxrdlNw==}
     hasBin: true
+
+  i18next-resources-to-backend@1.2.4:
+    resolution: {integrity: sha512-NV0bCktHrBNyEnjS5sq5k6J8HL3A+iR2MORcSJ7ZbQOnRwizrRmq+8K9WsdYy9mJv/Vki3VPnspBcFmF97UsQw==}
 
   i18next@26.7.1:
     resolution: {integrity: sha512-cX+3RRVczel/V2kCMTACckSGSpqgtWYEA6beXNYVms7dOQiHojdPYHD26lT4IKimNeoGWrLvtPgjftbRvmZJVw==}
@@ -5217,6 +5223,10 @@ snapshots:
       yaml: 2.9.1
     transitivePeerDependencies:
       - '@swc/helpers'
+
+  i18next-resources-to-backend@1.2.4:
+    dependencies:
+      '@babel/runtime': 7.29.14
 
   i18next@26.7.1(typescript@7.0.2):
     optionalDependencies:

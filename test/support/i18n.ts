@@ -1,6 +1,6 @@
 import { createInstance } from "i18next";
 import type { Language } from "../../src/i18n/languages.ts";
-import { resources } from "../../src/i18n/resources.ts";
+import { resources } from "./locales.ts";
 
 const translator = createInstance();
 void translator.init({

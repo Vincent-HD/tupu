@@ -47,6 +47,7 @@
     "effect": "4.1.2",
     "i18next": "26.7.1",
     "i18next-browser-languagedetector": "8.3.0",
+    "i18next-resources-to-backend": "1.2.4",
     "kysely": "0.29.8",
     "react": "19.3.1",
     "react-dom": "19.3.1",

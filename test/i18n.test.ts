@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { codeMail } from "../server/auth.ts";
 import { languageFrom } from "../server/i18n.ts";
-import { resources } from "../src/i18n/resources.ts";
+import { resources } from "./support/locales.ts";
 
 const leaves = (tree: object, prefix = ""): ReadonlyArray<readonly [string, string]> =>
   Object.entries(tree).flatMap(([key, value]) =>
@@ -16,12 +16,12 @@ const placeholders = (text: string) =>
     .toSorted((a, b) => a.localeCompare(b));
 
 describe("translations", () => {
-  const english = new Map(leaves(resources.en));
+  const english = new Map(leaves(resources["en"] ?? {}));
 
   // A translation may drop a variable its grammar does not need (English has a
   // capitalized {{Line}}), but never use one the code does not pass.
   it.each(["fr", "es"] as const)("%s only uses variables English passes", (language) => {
-    for (const [key, text] of leaves(resources[language])) {
+    for (const [key, text] of leaves(resources[language] ?? {})) {
       const passed = new Set(placeholders(english.get(key) ?? ""));
       expect(
         placeholders(text).filter((name) => !passed.has(name)),

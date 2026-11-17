@@ -4,7 +4,7 @@ import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
-import "./i18n/i18n.ts";
+import { i18nReady } from "./i18n/i18n.ts";
 import { registerPwa } from "./pwa/pwa.ts";
 import { routeTree } from "./routeTree.gen.ts";
 import "./styles.css";
@@ -76,7 +76,7 @@ registerPwa();
 const element = document.getElementById("root");
 if (element) {
   const root = createRoot(element);
-  void claimDatabase({ wait: false }).then((lock) =>
+  void Promise.all([claimDatabase({ wait: false }), i18nReady]).then(([lock]) =>
     lock ? startApp(root, lock) : showElsewhere(root, false),
   );
 }
