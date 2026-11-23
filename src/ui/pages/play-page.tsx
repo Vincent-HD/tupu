@@ -305,7 +305,16 @@ const GameView = ({ game }: { game: GameRecord }) => {
               ? "lens-maybe"
               : "lens-dim",
         );
-    if (settings.highlightRelated && !session.solved && selected !== null && !lensState.active) {
+    // While a hint is open its outlined reasons are the only marks around the
+    // board; related tiles use a similar dashed border and read as reasons.
+    const hintOpen = session.hint?.deduction !== undefined;
+    if (
+      settings.highlightRelated &&
+      !session.solved &&
+      selected !== null &&
+      !lensState.active &&
+      !hintOpen
+    ) {
       const row = Math.floor(selected / size);
       const column = selected % size;
       const number = board.numbers[selected];
